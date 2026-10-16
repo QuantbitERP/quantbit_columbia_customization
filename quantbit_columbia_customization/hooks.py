@@ -44,6 +44,12 @@ app_license = "mit"
 
 # include js in doctype views
 # doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {
+    "Quotation": "public/js/fetch_sales_zone_from_customer.js",
+    "Sales Order": "public/js/fetch_sales_zone_from_customer.js",
+    "Sales Invoice": "public/js/fetch_sales_zone_from_customer.js",
+    "Delivery Note": "public/js/fetch_sales_zone_from_customer.js",
+}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -159,9 +165,29 @@ fixtures = [
         "dt": "Custom Field",
         "filters": [
             [
-                "label",
+                "module",
                 "=",
-                "Freight Amount",
+                "Quantbit Columbia Customization",
+            ]
+        ]
+    },
+    {
+        "dt": "Custom Field",
+        "filters": [
+            [
+                "name",
+                "=",
+                "Customer-custom_sales_zone",
+            ]
+        ]
+    },
+    {
+        "dt": "Accounting Dimension",
+        "filters": [
+            [
+                "name",
+                "=",
+                "Sales Zone",
             ]
         ]
     }

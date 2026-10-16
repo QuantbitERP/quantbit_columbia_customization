@@ -1,0 +1,13 @@
+[
+ {
+  "dimension_defaults": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Accounting Dimension",
+  "document_type": "Sales Zone",
+  "fieldname": "sales_zone",
+  "label": "Sales Zone",
+  "modified": "2026-10-16 16:22:36.870888",
+  "name": "Sales Zone"
+ }
+]
