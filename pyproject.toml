@@ -1,25 +1,25 @@
 [project]
 name = "quantbit_columbia_customization"
 authors = [
-    { name = "Quantbit Technologies Pvt.Ltd.", email = "contact@erpdata.in"}
+    { name = "Quantbit Technologies Pvt.Ltd.", email = "contact@erpdata.in" }
 ]
 description = "Customizations for Columbia ERPNext"
 requires-python = ">=3.14"
 readme = "README.md"
 dynamic = ["version"]
 dependencies = [
-    # "frappe~=16.0.0" # Installed and managed by bench.
+    # Frappe is installed and managed by bench.
 ]
 
 [build-system]
 requires = ["flit_core >=3.4,<4"]
 build-backend = "flit_core.buildapi"
 
-# These dependencies are only installed when developer mode is enabled
+# These dependencies are installed only when developer mode is enabled.
 [tool.bench.dev-dependencies]
 # package_name = "~=1.1.0"
 
-# These apt dependencies will be installed from Ubuntu repositories when you host your app on Frappe Cloud
+# APT dependencies for deployment on Frappe Cloud.
 [deploy.dependencies.apt]
 packages = []
 
@@ -38,23 +38,23 @@ select = [
     "RUF",
 ]
 ignore = [
-    "B017", # assertRaises(Exception) - should be more specific
-    "B018", # useless expression, not assigned to anything
-    "B023", # function doesn't bind loop variable - will have last iteration's value
-    "B904", # raise inside except without from
-    "E101", # indentation contains mixed spaces and tabs
-    "E402", # module level import not at top of file
-    "E501", # line too long
-    "E741", # ambiguous variable name
-    "F401", # "unused" imports
-    "F403", # can't detect undefined names from * import
-    "F405", # can't detect undefined names from * import
-    "F722", # syntax error in forward type annotation
-    "W191", # indentation contains tabs
-    "UP030", # Use implicit references for positional format fields (translations)
+    "B017",  # assertRaises(Exception) - should be more specific
+    "B018",  # Useless expression, not assigned to anything
+    "B023",  # Function does not bind loop variable
+    "B904",  # Raise inside except without from
+    "E101",  # Indentation contains mixed spaces and tabs
+    "E402",  # Module-level import not at top of file
+    "E501",  # Line too long
+    "E741",  # Ambiguous variable name
+    "F401",  # Unused imports
+    "F403",  # Cannot detect undefined names from star imports
+    "F405",  # Cannot detect undefined names from star imports
+    "F722",  # Syntax error in forward type annotation
+    "W191",  # Indentation contains tabs
+    "UP030", # Use implicit references for positional format fields
     "UP031", # Use format specifiers instead of percent format
-    "UP032", # Use f-string instead of `format` call (translations)
-    "UP037", # quoted annotations
+    "UP032", # Use f-string instead of format call
+    "UP037", # Quoted annotations
     "UP040", # Use type aliases instead of type annotations
 ]
 typing-modules = ["frappe.types.DF"]
