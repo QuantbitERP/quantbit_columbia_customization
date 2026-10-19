@@ -45,10 +45,17 @@ app_license = "mit"
 # include js in doctype views
 # doctype_js = {"doctype" : "public/js/doctype.js"}
 doctype_js = {
+    "Customer": "public/js/fetch_sales_zone_from_customer.js",
     "Quotation": "public/js/fetch_sales_zone_from_customer.js",
     "Sales Order": "public/js/fetch_sales_zone_from_customer.js",
     "Sales Invoice": "public/js/fetch_sales_zone_from_customer.js",
     "Delivery Note": "public/js/fetch_sales_zone_from_customer.js",
+}
+
+doc_events = {
+    "Quotation": {
+        "on_submit": "quantbit_columbia_customization.events.notify_quotation_submission",
+    }
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
