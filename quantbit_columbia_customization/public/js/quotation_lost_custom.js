@@ -1,0 +1,79 @@
+// Custom script to extend the 'Set as Lost' dialog for Quotation
+// Adds a 'Lost Type' select field populated from the 'Lost Type' DocType.
+
+// Ensure the namespace exists
+if (!window.erpnext) {
+    window.erpnext = {};
+}
+if (!erpnext.pre_sales) {
+    erpnext.pre_sales = {};
+}
+
+// Override the set_as_lost function for Quotation
+erpnext.pre_sales.set_as_lost = function (doctype) {
+    frappe.ui.form.on(doctype, {
+        // This function is called when the Set as Lost button is clicked
+        set_as_lost_dialog: function (frm) {
+            // Fetch Lost Type options from server
+            frappe.db.get_list('Lost Type', { fields: ['name'] }).then(function (lost_type_list) {
+                var lost_type_options = lost_type_list.map(function (d) { return d.name; });
+
+                var dialog = new frappe.ui.Dialog({
+                    title: __("Set as Lost"),
+                    fields: [
+                        {
+                            fieldtype: "Link",
+                            label: __("Lost Type"),
+                            fieldname: "lost_type",
+                            options: "Lost Type",
+                            reqd: 1,
+                        },
+                        {
+                            fieldtype: "Table MultiSelect",
+                            label: __("Lost Reasons"),
+                            fieldname: "lost_reason",
+                            options: frm.doctype === "Opportunity" ? "Opportunity Lost Reason Detail" : "Quotation Lost Reason Detail",
+                            reqd: 1,
+                        },
+                        {
+                            fieldtype: "Table MultiSelect",
+                            label: __("Competitors"),
+                            fieldname: "competitors",
+                            options: "Competitor Detail",
+                        },
+                        {
+                            fieldtype: "Small Text",
+                            label: __("Detailed Reason"),
+                            fieldname: "detailed_reason",
+                        },
+                    ],
+                    primary_action: function () {
+                        var values = dialog.get_values();
+                        // Call the server method. The standard method does not accept lost_type,
+                        // but we pass it anyway – you can extend the backend method to store it if needed.
+                        frm.call({
+                            doc: frm.doc,
+                            method: "declare_enquiry_lost",
+                            args: {
+                                lost_type: values.lost_type,
+                                lost_reasons_list: values.lost_reason,
+                                competitors: values.competitors ? values.competitors : [],
+                                detailed_reason: values.detailed_reason,
+                            },
+                            callback: function (r) {
+                                dialog.hide();
+                                frm.reload_doc();
+                            },
+                        });
+                    },
+                });
+                dialog.show();
+            });
+        },
+    });
+};
+
+// Register the custom behavior for Quotation
+// Remove any previously registered Set as Lost dialog handler to avoid duplicate dialogs
+frappe.ui.form.off('Quotation', 'set_as_lost_dialog');
+erpnext.pre_sales.set_as_lost("Quotation");

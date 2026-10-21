@@ -46,7 +46,7 @@ app_license = "mit"
 # doctype_js = {"doctype" : "public/js/doctype.js"}
 doctype_js = {
     "Customer": "public/js/fetch_sales_zone_from_customer.js",
-    "Quotation": "public/js/fetch_sales_zone_from_customer.js",
+    "Quotation": "public/js/quotation_lost_custom.js",
     "Sales Order": "public/js/fetch_sales_zone_from_customer.js",
     "Sales Invoice": "public/js/fetch_sales_zone_from_customer.js",
     "Delivery Note": "public/js/fetch_sales_zone_from_customer.js",
@@ -58,6 +58,11 @@ doc_events = {
     }
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
+
+# Override Quotation class to handle Lost Type
+override_doctype_class = {
+    "Quotation": "quantbit_columbia_customization.custom_quotation.Quotation"
+}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
@@ -195,6 +200,16 @@ fixtures = [
                 "name",
                 "=",
                 "Sales Zone",
+            ]
+        ]
+    },
+    {
+        "dt": "Custom Field",
+        "filters": [
+            [
+                "name",
+                "=",
+                "Quotation-lost_type"
             ]
         ]
     }
