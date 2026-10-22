@@ -17,22 +17,6 @@
  },
  {
   "default_value": null,
-  "doc_type": "Quotation",
-  "docstatus": 0,
-  "doctype": "Property Setter",
-  "doctype_or_field": "DocType",
-  "field_name": null,
-  "is_system_generated": 1,
-  "modified": "2026-10-22 17:42:37.444658",
-  "module": "Quantbit Columbia Customization",
-  "name": "Quotation-main-default_print_format",
-  "property": "default_print_format",
-  "property_type": "Data",
-  "row_name": null,
-  "value": "Quotation"
- },
- {
-  "default_value": null,
   "doc_type": "Customer",
   "docstatus": 0,
   "doctype": "Property Setter",
