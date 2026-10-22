@@ -207,6 +207,16 @@ fixtures = [
                 "Quantbit Columbia Customization"
             ]
         ]
+    },
+    {
+        "dt": "Client Script",
+        "filters": [
+            [
+                "module",
+                "=",
+                "Quantbit Columbia Customization"
+            ]
+        ]
     }
 ]
 
