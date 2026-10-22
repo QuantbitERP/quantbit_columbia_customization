@@ -54,8 +54,11 @@ doctype_js = {
 
 doc_events = {
     "Quotation": {
-        "on_submit": "quantbit_columbia_customization.events.notify_quotation_submission",
-    }
+        "on_update": "quantbit_columbia_customization.events.notify_quotation_approval",
+    },
+    "Sales Order": {
+        "on_update": "quantbit_columbia_customization.events.notify_sales_order_approval",
+    },
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 
@@ -183,16 +186,7 @@ fixtures = [
             ]
         ]
     },
-    {
-        "dt": "Custom Field",
-        "filters": [
-            [
-                "name",
-                "=",
-                "Customer-custom_sales_zone",
-            ]
-        ]
-    },
+    
     {
         "dt": "Accounting Dimension",
         "filters": [
@@ -203,13 +197,14 @@ fixtures = [
             ]
         ]
     },
+    
     {
-        "dt": "Custom Field",
+        "dt": "Property Setter",
         "filters": [
             [
-                "name",
+                "module",
                 "=",
-                "Quotation-lost_type"
+                "Quantbit Columbia Customization"
             ]
         ]
     }

@@ -80,7 +80,7 @@ frappe.ui.form.on("Quotation", {
 const salesZoneFieldByDoctype = {
 	"Sales Order": "sales_zone",
 	"Sales Invoice": "sales_zone",
-	"Delivery Note": "sales_zone", 
+	"Delivery Note": "sales_zone",
 };
 
 for (const [doctype, salesZoneField] of Object.entries(salesZoneFieldByDoctype)) {
