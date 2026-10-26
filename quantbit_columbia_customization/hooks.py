@@ -50,15 +50,14 @@ doctype_js = {
     "Sales Order": "public/js/fetch_sales_zone_from_customer.js",
     "Sales Invoice": "public/js/fetch_sales_zone_from_customer.js",
     "Delivery Note": "public/js/fetch_sales_zone_from_customer.js",
+    "Lead": "public/js/custom_opportunity.js",
+"Opportunity": "public/js/custom_opportunity.js",
 }
 
 doc_events = {
     "Quotation": {
-        "on_update": "quantbit_columbia_customization.events.notify_quotation_approval",
-    },
-    "Sales Order": {
-        "on_update": "quantbit_columbia_customization.events.notify_sales_order_approval",
-    },
+        "on_submit": "quantbit_columbia_customization.events.notify_document_approval",
+    }
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 
@@ -217,29 +216,29 @@ fixtures = [
                 "Quantbit Columbia Customization"
             ]
         ]
+    },
+    {
+        "dt": "Server Script",
+        "filters": [
+            [
+                "module",
+                "=",
+                "Quantbit Columbia Customization"
+            ]
+        ]
     }
 ]
 
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
-# 	"all": [
-# 		"quantbit_columbia_customization.tasks.all"
-# 	],
-# 	"daily": [
-# 		"quantbit_columbia_customization.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"quantbit_columbia_customization.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"quantbit_columbia_customization.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"quantbit_columbia_customization.tasks.monthly"
-# 	],
-# }
+scheduler_events = {
+	"cron": {
+		"0 11 * * *": [
+			"quantbit_columbia_customization.events.notify_unapproved_customers",
+		],
+	},
+}
 
 # Testing
 # -------

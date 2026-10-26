@@ -111,3 +111,14 @@ def notify_quotation_approval(doc, method=None):
 
 def notify_sales_order_approval(doc, method=None):
 	notify_document_approval(doc, method=method)
+
+
+@frappe.whitelist()
+def notify_unapproved_customers(hours: int = 24, now: bool = True):
+	"""Send consolidated email reminder to territory managers for customers pending approval > 24 hours."""
+	from quantbit_columbia_customization.customer_approval_reminder import (
+		send_unapproved_customers_alert,
+	)
+
+	return send_unapproved_customers_alert(hours=hours, now=now)
+

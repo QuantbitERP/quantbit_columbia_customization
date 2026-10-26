@@ -1,13 +1,23 @@
+let salesZoneCache = {};
+
 function fetchCustomerSalesZone(frm, customer, salesZoneField, isCurrentCustomer) {
 	if (!customer) {
 		frm.set_value(salesZoneField, "");
 		return;
 	}
 
+	if (salesZoneCache[customer] !== undefined) {
+		frm.set_value(salesZoneField, salesZoneCache[customer]);
+		frm.refresh_field(salesZoneField);
+		return;
+	}
 	frappe.db.get_value("Customer", customer, "custom_sales_zone").then((response) => {
 		if (!isCurrentCustomer()) return;
 
-		frm.set_value(salesZoneField, response.message?.custom_sales_zone || "");
+		const zone = response.message?.custom_sales_zone || "";
+		salesZoneCache[customer] = zone;
+		frm.set_value(salesZoneField, zone);
+		frm.refresh_field(salesZoneField);
 	});
 }
 
@@ -52,6 +62,7 @@ function fetchCustomerTerritorySalesZone(frm) {
 			}
 
 			frm.set_value("custom_sales_zone", salesZoneResponse.message.name);
+			frm.refresh_field("custom_sales_zone");
 		});
 	});
 }
@@ -77,18 +88,18 @@ frappe.ui.form.on("Quotation", {
 	},
 });
 
-const salesZoneFieldByDoctype = {
-	"Sales Order": "sales_zone",
-	"Sales Invoice": "sales_zone",
-	"Delivery Note": "sales_zone",
-};
+// const salesZoneFieldByDoctype = {
+// 	"Sales Order": "sales_zone",
+// 	"Sales Invoice": "sales_zone",
+// 	"Delivery Note": "sales_zone",
+// };
 
-for (const [doctype, salesZoneField] of Object.entries(salesZoneFieldByDoctype)) {
-	frappe.ui.form.on(doctype, {
-		customer(frm) {
-			const customer = frm.doc.customer;
+// for (const [doctype, salesZoneField] of Object.entries(salesZoneFieldByDoctype)) {
+// 	frappe.ui.form.on(doctype, {
+// 		customer(frm) {
+// 			const customer = frm.doc.customer;
 
-			fetchCustomerSalesZone(frm, customer, salesZoneField, () => frm.doc.customer === customer);
-		},
-	});
-}
+// 			fetchCustomerSalesZone(frm, customer, salesZoneField, () => frm.doc.customer === customer);
+// 		},
+// 	});
+// }
