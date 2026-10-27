@@ -2,13 +2,13 @@
  "actions": [],
  "allow_bulk_edit": 1,
  "allow_rename": 1,
+ "autoname": "field:state",
  "creation": "2026-10-24 16:54:17.783524",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "section_break_st9e",
-  "state",
-  "state_name"
+  "state"
  ],
  "fields": [
   {
@@ -18,21 +18,18 @@
   {
    "fieldname": "state",
    "fieldtype": "Data",
-   "label": "State"
-  },
-  {
-   "fieldname": "state_name",
-   "fieldtype": "Data",
-   "label": "State Name"
+   "label": "State",
+   "unique": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-24 16:55:54.873849",
+ "modified": "2026-10-27 09:25:31.849957",
  "modified_by": "Administrator",
  "module": "Quantbit Columbia Customization",
  "name": "State Master",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {

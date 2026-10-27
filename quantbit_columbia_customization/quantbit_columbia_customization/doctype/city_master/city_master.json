@@ -8,6 +8,7 @@
  "engine": "InnoDB",
  "field_order": [
   "city_name",
+  "state",
   "territory"
  ],
  "fields": [
@@ -22,12 +23,18 @@
    "fieldtype": "Link",
    "label": "Territory",
    "options": "Territory"
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Link",
+   "label": "State",
+   "options": "State Master"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-24 11:36:40.743140",
+ "modified": "2026-10-27 09:34:07.085226",
  "modified_by": "Administrator",
  "module": "Quantbit Columbia Customization",
  "name": "City Master",

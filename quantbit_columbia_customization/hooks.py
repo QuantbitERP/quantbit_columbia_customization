@@ -46,18 +46,38 @@ app_license = "mit"
 # doctype_js = {"doctype" : "public/js/doctype.js"}
 doctype_js = {
     "Customer": "public/js/fetch_sales_zone_from_customer.js",
-    "Quotation": "public/js/quotation_lost_custom.js",
-    "Sales Order": "public/js/fetch_sales_zone_from_customer.js",
+    "Quotation": [
+        "public/js/quotation_lost_custom.js",
+        "public/js/fetch_sales_zone_from_customer.js",
+        "public/js/fetch_from_lead.js",
+    ],
+    "Sales Order": [
+        "public/js/fetch_sales_zone_from_customer.js",
+        "public/js/fetch_from_lead.js",
+    ],
     "Sales Invoice": "public/js/fetch_sales_zone_from_customer.js",
     "Delivery Note": "public/js/fetch_sales_zone_from_customer.js",
-    "Lead": "public/js/custom_opportunity.js",
-"Opportunity": "public/js/custom_opportunity.js",
+    "Lead": [
+        "public/js/custom_opportunity.js",
+        "public/js/fetch_from_lead.js",
+        "public/js/custom_lead.js",
+    ],
+    "Opportunity": [
+        "public/js/custom_opportunity.js",
+        "public/js/fetch_from_lead.js",
+    ],
 }
 
 doc_events = {
     "Quotation": {
         "on_submit": "quantbit_columbia_customization.events.notify_document_approval",
-    }
+    },
+    "Customer": {
+        "on_update": "quantbit_columbia_customization.duplicate_customer_notification.check_and_notify_customer_duplicates",
+    },
+    "Sales Order": {
+        "on_submit": "quantbit_columbia_customization.events.notify_document_approval",
+    },
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 
@@ -164,14 +184,6 @@ override_doctype_class = {
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
-
 
 
 fixtures = [
@@ -236,6 +248,8 @@ scheduler_events = {
 	"cron": {
 		"0 11 * * *": [
 			"quantbit_columbia_customization.events.notify_unapproved_customers",
+			"quantbit_columbia_customization.item_approval_reminder.send_unapproved_items_alert",
+			# "quantbit_columbia_customization.duplicate_customer_notification.notify_duplicate_customers",
 		],
 	},
 }
