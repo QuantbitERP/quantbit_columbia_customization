@@ -4,24 +4,43 @@ import frappe
 def notify_document_approval(doc, method=None):
 	"""Send a formatted email to the territory manager when a Quotation or Sales Order is approved."""
 
+	# Avoid duplicate notifications in the same request
+	if getattr(doc.flags, "approval_notified", False):
+		return
+
 	# Only send when workflow state is "Approved" (if workflow is configured)
 	if getattr(doc, "workflow_state", None):
 		if doc.workflow_state != "Approved":
-			return
-		if not doc.has_value_changed("workflow_state"):
 			return
 	elif doc.docstatus != 1:
 		# If no workflow_state, only proceed when submitted
 		return
 
+	doc.flags.approval_notified = True
+
 	# Determine customer & territory
 	customer = doc.party_name if doc.doctype == "Quotation" else getattr(doc, "customer", None)
-	territory = getattr(doc, "territory", None) or frappe.db.get_value("Customer", customer, "territory")
+	territory = getattr(doc, "territory", None)
+	if not territory and getattr(doc, "party_name", None):
+		if getattr(doc, "quotation_to", None) == "Lead":
+			territory = frappe.db.get_value("Lead", doc.party_name, "territory")
+		else:
+			territory = frappe.db.get_value("Customer", doc.party_name, "territory")
+	elif not territory and customer:
+		territory = frappe.db.get_value("Customer", customer, "territory")
 
 	# Determine dynamic recipient: Territory manager's User ID
-	manager_sales_person = frappe.db.get_value("Territory", territory, "territory_manager")
-	manager_user = frappe.db.get_value("Sales Person", manager_sales_person, "custom_user_id")
-	recipient_email = manager_user if manager_user else "fallback@example.com"
+	manager_sales_person = frappe.db.get_value("Territory", territory, "territory_manager") if territory else None
+	manager_user = frappe.db.get_value("Sales Person", manager_sales_person, "custom_user_id") if manager_sales_person else None
+	recipient_email = (
+		manager_user
+		or (frappe.db.get_value("User", manager_sales_person, "email") if manager_sales_person else None)
+		or getattr(doc, "owner", None)
+	)
+
+	if not recipient_email:
+		frappe.logger("events").warning(f"No recipient found for approval notification of {doc.doctype} {doc.name}")
+		return
 
 	# Format labels based on DocType
 	if doc.doctype == "Quotation":
@@ -86,23 +105,37 @@ def notify_document_approval(doc, method=None):
 	</div>
 	"""
 
-	frappe.sendmail(
-		recipients=[recipient_email],
-		subject=subject,
-		message=message,
-		attachments=[
-			{
-				"print_format_attachment": 1,
-				"doctype": doc.doctype,
-				"name": doc.name,
-				"print_format": doc.meta.default_print_format or "Standard",
-				"file_name": doc.name,
-			}
-		],
-		reference_doctype=doc.doctype,
-		reference_name=doc.name,
-		now=True,
+	# Determine print format: use selected Print Format if set on document, else fallback to default/Standard
+	selected_print_format = (
+		getattr(doc, "custom_print_format", None)
+		or getattr(doc, "print_format", None)
+		or doc.meta.default_print_format
+		or "Standard"
 	)
+
+	try:
+		frappe.sendmail(
+			recipients=[recipient_email],
+			subject=subject,
+			message=message,
+			attachments=[
+				{
+					"print_format_attachment": 1,
+					"doctype": doc.doctype,
+					"name": doc.name,
+					"print_format": selected_print_format,
+					"file_name": doc.name,
+				}
+			],
+			reference_doctype=doc.doctype,
+			reference_name=doc.name,
+			now=True,
+		)
+	except Exception:
+		frappe.log_error(
+			title=f"Failed to send {doc.doctype} approval email for {doc.name}",
+			message=frappe.get_traceback(),
+		)
 
 
 def notify_quotation_approval(doc, method=None):
