@@ -42,7 +42,7 @@ function resolveTerritorySalesZone(frm, territory) {
     });
 }
 
-// Auto-populate state and territory when a City Master is selected
+// Keep city lookup available to quotation and opportunity field handlers.
 function fetchCityDetails(frm, cityName) {
     if (!cityName) return;
 
@@ -206,6 +206,24 @@ async function clearOpportunityCustomerDetails(frm) {
     }
 }
 
+async function fetchCustomerCity(frm, customerName, isCurrentCustomer) {
+    if (!customerName) return;
+
+    const response = await frappe.db.get_value("Customer", customerName, "custom_city");
+    if (!isCurrentCustomer() || !response?.message) return;
+
+    const city = response.message.custom_city || "";
+    const cityMaster = city && (await frappe.db.exists("City Master", city)) ? city : "";
+    if (!isCurrentCustomer()) return;
+
+    frm._setting_opportunity_customer_details = true;
+    try {
+        await frm.set_value("custom_city_name", cityMaster);
+    } finally {
+        frm._setting_opportunity_customer_details = false;
+    }
+}
+
 function fetchPriceListFromOpportunity(frm, opportunityName) {
     if (!opportunityName) return;
 
@@ -349,18 +367,30 @@ frappe.ui.form.on("Quotation", {
     party_name(frm) {
         if (frm.doc.quotation_to === "Lead" && frm.doc.party_name) {
             fetchFromLead(frm, frm.doc.party_name);
+        } else if (frm.doc.quotation_to === "Customer" && frm.doc.party_name) {
+            const customer = frm.doc.party_name;
+            fetchCustomerCity(frm, customer, () => (
+                frm.doc.quotation_to === "Customer" && frm.doc.party_name === customer
+            ));
         }
     },
     quotation_to(frm) {
         if (frm.doc.quotation_to === "Lead" && frm.doc.party_name) {
             fetchFromLead(frm, frm.doc.party_name);
+        } else if (frm.doc.quotation_to === "Customer" && frm.doc.party_name) {
+            const customer = frm.doc.party_name;
+            fetchCustomerCity(frm, customer, () => (
+                frm.doc.quotation_to === "Customer" && frm.doc.party_name === customer
+            ));
         }
     },
     custom_city_name(frm) {
-        fetchCityDetails(frm, frm.doc.custom_city_name);
+        if (!frm._setting_opportunity_customer_details) {
+            fetchCityDetails(frm, frm.doc.custom_city_name);
+        }
     },
     territory(frm) {
-        if (frm.doc.territory) {
+        if (!frm._setting_opportunity_customer_details && frm.doc.territory) {
             resolveTerritorySalesZone(frm, frm.doc.territory);
         }
     },
@@ -377,6 +407,11 @@ frappe.ui.form.on("Quotation", {
             ) {
                 fetchFromLead(frm, frm.doc.party_name);
             }
+        } else if (frm.doc.quotation_to === "Customer" && frm.doc.party_name && !frm.doc.custom_city_name) {
+            const customer = frm.doc.party_name;
+            fetchCustomerCity(frm, customer, () => (
+                frm.doc.quotation_to === "Customer" && frm.doc.party_name === customer
+            ));
         }
     },
 });
@@ -440,9 +475,6 @@ frappe.ui.form.on("Opportunity", {
 
 // ---------------- Lead Form Events ----------------
 frappe.ui.form.on("Lead", {
-    custom_city_name(frm) {
-        fetchCityDetails(frm, frm.doc.custom_city_name);
-    },
     territory(frm) {
         if (frm.doc.territory) {
             resolveTerritorySalesZone(frm, frm.doc.territory);

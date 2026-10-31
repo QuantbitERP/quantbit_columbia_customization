@@ -37,7 +37,6 @@ def notify_document_approval(doc, method=None):
 		or (frappe.db.get_value("User", manager_sales_person, "email") if manager_sales_person else None)
 		or getattr(doc, "owner", None)
 	)
-
 	if not recipient_email:
 		frappe.logger("events").warning(f"No recipient found for approval notification of {doc.doctype} {doc.name}")
 		return
@@ -154,4 +153,3 @@ def notify_unapproved_customers(hours: int = 24, now: bool = True):
 	)
 
 	return send_unapproved_customers_alert(hours=hours, now=now)
-
