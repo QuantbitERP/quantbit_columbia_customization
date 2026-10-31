@@ -45,7 +45,10 @@ app_license = "mit"
 # include js in doctype views
 # doctype_js = {"doctype" : "public/js/doctype.js"}
 doctype_js = {
-    "Customer": "public/js/fetch_sales_zone_from_customer.js",
+    "Customer": [
+        "public/js/fetch_sales_zone_from_customer.js",
+        "public/js/fetch_from_city.js",
+    ],
     "Quotation": [
         "public/js/quotation_lost_custom.js",
         "public/js/fetch_sales_zone_from_customer.js",
@@ -59,6 +62,7 @@ doctype_js = {
     "Delivery Note": "public/js/fetch_sales_zone_from_customer.js",
     "Lead": [
         "public/js/custom_opportunity.js",
+        "public/js/fetch_from_city.js",
         "public/js/fetch_from_lead.js",
         "public/js/custom_lead.js",
     ],
@@ -76,6 +80,7 @@ doc_events = {
         "on_update": "quantbit_columbia_customization.duplicate_customer_notification.check_and_notify_customer_duplicates",
     },
     "Sales Order": {
+        "on_update": "quantbit_columbia_customization.so_exceeds_credit_limit.notify_sales_order_credit_limit_exceeded",
         "on_submit": "quantbit_columbia_customization.events.notify_document_approval",
     },
 }
