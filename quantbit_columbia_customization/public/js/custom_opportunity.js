@@ -31,7 +31,7 @@ frappe.ui.form.on('Opportunity Item', {
 
         let price_list = frm.doc.custom_price_list;
         if (!price_list) {
-            frappe.msgprint(__('Please set a Price List on the Opportunity first.'));
+            frappe.model.set_value(cdt, cdn, 'rate', 0);
             return;
         }
 
