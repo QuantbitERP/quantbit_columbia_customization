@@ -77,3 +77,33 @@ erpnext.pre_sales.set_as_lost = function (doctype) {
 // Remove any previously registered Set as Lost dialog handler to avoid duplicate dialogs
 frappe.ui.form.off('Quotation', 'set_as_lost_dialog');
 erpnext.pre_sales.set_as_lost("Quotation");
+
+frappe.ui.form.on("Quotation", {
+    refresh: function (frm) {
+        if (
+            frm.doc.docstatus !== 1 ||
+            ["Lost", "Ordered"].includes(frm.doc.status) ||
+            !frm.has_perm("write")
+        ) {
+            return;
+        }
+
+        const rename_lost_button = function () {
+            const button = frm.page.inner_toolbar.find(
+                'button[data-label="' + encodeURIComponent(__("Set as Lost")) + '"]'
+            );
+            if (!button.length) return false;
+
+            button.attr("data-label", encodeURIComponent(__("Lead Lost")));
+            button.text(__("Lead Lost"));
+            return true;
+        };
+
+        if (rename_lost_button()) return;
+
+        const observer = new MutationObserver(function () {
+            if (rename_lost_button()) observer.disconnect();
+        });
+        observer.observe(frm.page.inner_toolbar[0], { childList: true, subtree: true });
+    },
+});
