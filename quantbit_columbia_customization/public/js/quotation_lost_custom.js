@@ -107,3 +107,28 @@ frappe.ui.form.on("Quotation", {
         observer.observe(frm.page.inner_toolbar[0], { childList: true, subtree: true });
     },
 });
+
+// calculate freight amount
+
+frappe.ui.form.on("Quotation", {
+
+    custom_per_kilometer(frm) {
+        calculate_freight_amount(frm);
+    },
+
+    custom_total_kilometer(frm) {
+        calculate_freight_amount(frm);
+    }
+
+});
+
+
+function calculate_freight_amount(frm) {
+
+    let per_km = flt(frm.doc.custom_per_kilometer);
+    let total_km = flt(frm.doc.custom_total_kilometer);
+
+    let freight_amount = per_km * total_km;
+
+    frm.set_value("custom_freight_amount", freight_amount);
+}

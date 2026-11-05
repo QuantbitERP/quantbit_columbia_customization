@@ -200,7 +200,7 @@ async function clearOpportunityCustomerDetails(frm) {
         await frm.set_value("custom_city_name", "");
         await frm.set_value("territory", "");
         await frm.set_value("custom_sales_zone", "");
-        await frm.set_value("custom_price_list", "");
+        // await frm.set_value("custom_price_list", "");
     } finally {
         frm._setting_opportunity_customer_details = false;
     }
@@ -453,8 +453,8 @@ frappe.ui.form.on("Opportunity", {
             (!frm.doc.city ||
                 !frm.doc.custom_city_name ||
                 !frm.doc.territory ||
-                !frm.doc.custom_sales_zone ||
-                !frm.doc.custom_price_list)
+                !frm.doc.custom_sales_zone)
+                // !frm.doc.custom_price_list)
         ) {
             fetchFromCustomer(frm, frm.doc.party_name);
         }
