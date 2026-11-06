@@ -1,6 +1,9 @@
 import frappe
 from erpnext.selling.doctype.quotation.quotation import Quotation as BaseQuotation
 
+from quantbit_columbia_customization.setup import ensure_quotation_lost_workflow_state
+
+
 class Quotation(BaseQuotation):
     @frappe.whitelist()
     def declare_enquiry_lost(self, lost_type=None, lost_reasons_list=None, competitors=None, detailed_reason=None):
@@ -18,9 +21,15 @@ class Quotation(BaseQuotation):
         if competitors is None:
             competitors = []
 
+        workflow_state_field = ensure_quotation_lost_workflow_state()
+
         # Store lost_type if provided. Assumes a custom Link field 'lost_type' exists on Quotation.
         if lost_type:
             self.db_set('custom_lost_type', lost_type)
 
         # Call the original implementation to handle the rest of the workflow.
         super().declare_enquiry_lost(lost_reasons_list, competitors, detailed_reason)
+
+        self.db_set("status", "Lost")
+        if workflow_state_field:
+            self.db_set(workflow_state_field, "Lost")

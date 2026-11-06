@@ -74,22 +74,23 @@ doctype_js = {
 
 doc_events = {
     "Quotation": {
-        "on_submit": "quantbit_columbia_customization.events.notify_document_approval",
+        "on_submit": "quantbit_columbia_customization.public.py.events.notify_document_approval",
     },
     "Customer": {
-        "on_update": "quantbit_columbia_customization.duplicate_customer_notification.check_and_notify_customer_duplicates",
+        "on_update": "quantbit_columbia_customization.public.py.duplicate_customer_notification.check_and_notify_customer_duplicates",
     },
     "Sales Order": {
-        "on_update": "quantbit_columbia_customization.so_exceeds_credit_limit.notify_sales_order_credit_limit_exceeded",
-        "on_submit": "quantbit_columbia_customization.events.notify_document_approval",
+        "on_update": "quantbit_columbia_customization.public.py.so_exceeds_credit_limit.notify_sales_order_credit_limit_exceeded",
+        "on_submit": "quantbit_columbia_customization.public.py.events.notify_document_approval",
     },
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 
 # Override Quotation class to handle Lost Type
 override_doctype_class = {
-    "Quotation": "quantbit_columbia_customization.custom_quotation.Quotation"
+    "Quotation": "quantbit_columbia_customization.public.py.custom_quotation.Quotation"
 }
+after_migrate = "quantbit_columbia_customization.public.py.setup.configure_quotation_lost_workflow"
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
@@ -252,8 +253,8 @@ fixtures = [
 scheduler_events = {
 	"cron": {
 		"0 11 * * *": [
-			"quantbit_columbia_customization.events.notify_unapproved_customers",
-			"quantbit_columbia_customization.item_approval_reminder.send_unapproved_items_alert",
+			"quantbit_columbia_customization.public.py.events.notify_unapproved_customers",
+			"quantbit_columbia_customization.public.py.item_approval_reminder.send_unapproved_items_alert",
 			# "quantbit_columbia_customization.duplicate_customer_notification.notify_duplicate_customers",
 		],
 	},
