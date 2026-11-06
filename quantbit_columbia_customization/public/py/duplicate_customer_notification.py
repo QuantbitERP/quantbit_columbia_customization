@@ -19,7 +19,7 @@ import frappe
 from frappe import _
 from frappe.utils import escape_html, get_url_to_form
 
-from quantbit_columbia_customization.customer_approval_reminder import (
+from quantbit_columbia_customization.public.py.customer_approval_reminder import (
     get_manager_email,
 )
 
