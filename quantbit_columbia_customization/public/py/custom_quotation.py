@@ -1,7 +1,7 @@
 import frappe
 from erpnext.selling.doctype.quotation.quotation import Quotation as BaseQuotation
 
-from quantbit_columbia_customization.setup import ensure_quotation_lost_workflow_state
+from quantbit_columbia_customization.public.py.setup import ensure_quotation_lost_workflow_state
 
 
 class Quotation(BaseQuotation):

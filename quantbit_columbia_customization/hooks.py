@@ -90,7 +90,8 @@ doc_events = {
 override_doctype_class = {
     "Quotation": "quantbit_columbia_customization.public.py.custom_quotation.Quotation"
 }
-after_migrate = "quantbit_columbia_customization.public.py.setup.configure_quotation_lost_workflow"
+after_migrate = ["quantbit_columbia_customization.public.py.setup.configure_quotation_lost_workflow",
+        "quantbit_columbia_customization.public.py.custom_user.create_user_fields"]
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
