@@ -94,8 +94,8 @@ frappe.ui.form.on("Quotation", {
             );
             if (!button.length) return false;
 
-            button.attr("data-label", encodeURIComponent(__("Lead Lost")));
-            button.text(__("Lead Lost"));
+            button.attr("data-label", encodeURIComponent(__("Lead Status")));
+            button.text(__("Lead Status"));
             return true;
         };
 
@@ -112,12 +112,21 @@ frappe.ui.form.on("Quotation", {
 
 frappe.ui.form.on("Quotation", {
 
-    custom_per_kilometer(frm) {
+    total_qty(frm) {
         calculate_freight_amount(frm);
     },
 
-    custom_total_kilometer(frm) {
+    custom_per_litre(frm) {
         calculate_freight_amount(frm);
+    },
+    after_workflow_action(frm) {
+
+        if (frm.doc.workflow_state === "Approved") {
+            setTimeout(() => {
+                frm.reload_doc();
+            }, 500);
+        }
+
     }
 
 });
@@ -125,10 +134,10 @@ frappe.ui.form.on("Quotation", {
 
 function calculate_freight_amount(frm) {
 
-    let per_km = flt(frm.doc.custom_per_kilometer);
-    let total_km = flt(frm.doc.custom_total_kilometer);
+    let total_qty = flt(frm.doc.total_qty);
+    let custom_per_litre = flt(frm.doc.custom_per_litre);
 
-    let freight_amount = per_km * total_km;
+    let freight_amount = total_qty * custom_per_litre;
 
     frm.set_value("custom_freight_amount", freight_amount);
 }
