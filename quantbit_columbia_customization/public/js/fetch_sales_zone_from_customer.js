@@ -72,8 +72,18 @@ frappe.ui.form.on("Customer", {
 	refresh(frm) {
 		if (frm.doc.territory && !frm.doc.custom_sales_zone) {
 			fetchCustomerTerritorySalesZone(frm);
-		}
+		}	
 	},
+	kyc_approval_date: function (frm) {
+        if (frm.doc.kyc_approval_date) {
+            frm.set_value(
+                'custom_kyc_next_aproval_date',
+                frappe.datetime.add_months(frm.doc.kyc_approval_date, 3)
+            );
+        } else {
+            frm.set_value('custom_kyc_next_aproval_date', null);
+        }
+    }
 });
 
 frappe.ui.form.on("Quotation", {
