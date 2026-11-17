@@ -77,7 +77,12 @@ doc_events = {
         "on_submit": "quantbit_columbia_customization.public.py.events.notify_document_approval",
     },
     "Customer": {
-        "on_update": "quantbit_columbia_customization.public.py.duplicate_customer_notification.check_and_notify_customer_duplicates",
+        "on_update": [
+            "quantbit_columbia_customization.public.py.duplicate_customer_notification.check_and_notify_customer_duplicates",
+            "quantbit_columbia_customization.public.py.so_exceeds_credit_limit.notify_approved_customer_credit_limit_changed",
+            
+        ],
+        
     },
     "Sales Order": {
         "on_update": "quantbit_columbia_customization.public.py.so_exceeds_credit_limit.notify_sales_order_credit_limit_exceeded",
@@ -256,6 +261,7 @@ scheduler_events = {
 		"0 11 * * *": [
 			"quantbit_columbia_customization.public.py.events.notify_unapproved_customers",
 			"quantbit_columbia_customization.public.py.item_approval_reminder.send_unapproved_items_alert",
+            "quantbit_columbia_customization.public.py.item_approval_reminder.send_stock_reorder_alert",
 			# "quantbit_columbia_customization.duplicate_customer_notification.notify_duplicate_customers",
 		],
 	},

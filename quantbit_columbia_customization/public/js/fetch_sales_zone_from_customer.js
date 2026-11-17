@@ -45,6 +45,7 @@ function fetchCustomerTerritorySalesZone(frm) {
 		if (!isCurrentTerritory()) return;
 
 		const parentTerritory = response.message?.parent_territory;
+		
 		if (!parentTerritory) {
 			frm.set_value("custom_sales_zone", "");
 			return;

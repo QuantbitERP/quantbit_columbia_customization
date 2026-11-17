@@ -1,6 +1,28 @@
 import frappe
 
 
+def _get_parent_territory_manager(territory):
+	if not territory:
+		return None
+
+	territory_doc = frappe.db.get_value(
+		"Territory",
+		territory,
+		["parent_territory", "is_group", "territory_manager"],
+		as_dict=True,
+	)
+	if not territory_doc:
+		return None
+
+	if territory_doc.is_group:
+		return territory_doc.territory_manager
+
+	if territory_doc.parent_territory:
+		return frappe.db.get_value("Territory", territory_doc.parent_territory, "territory_manager")
+
+	return None
+
+
 def notify_document_approval(doc, method=None):
 	"""Send a formatted email to the territory manager when a Quotation or Sales Order is approved."""
 
@@ -29,17 +51,70 @@ def notify_document_approval(doc, method=None):
 	elif not territory and customer:
 		territory = frappe.db.get_value("Customer", customer, "territory")
 
-	# Determine dynamic recipient: Territory manager's User ID
-	manager_sales_person = frappe.db.get_value("Territory", territory, "territory_manager") if territory else None
+	# Sales Order approval email goes to the same parent territory manager as its system notification.
+	if doc.doctype == "Sales Order":
+		manager_sales_person = _get_parent_territory_manager(territory)
+	else:
+		manager_sales_person = (
+			frappe.db.get_value("Territory", territory, "territory_manager") if territory else None
+		)
 	manager_user = frappe.db.get_value("Sales Person", manager_sales_person, "custom_user_id") if manager_sales_person else None
+	manager_email = frappe.db.get_value("User", manager_user, "email") if manager_user else None
 	recipient_email = (
-		manager_user
+		manager_email
+		or manager_user
 		or (frappe.db.get_value("User", manager_sales_person, "email") if manager_sales_person else None)
-		or getattr(doc, "owner", None)
 	)
 	if not recipient_email:
 		frappe.logger("events").warning(f"No recipient found for approval notification of {doc.doctype} {doc.name}")
 		return
+
+	# System Notification
+
+	if doc.doctype in ("Quotation", "Sales Order"):
+		parent_manager = _get_parent_territory_manager(territory)
+		manager_user = (
+			frappe.db.get_value("Sales Person", parent_manager, "custom_user_id")
+			if parent_manager
+			else None
+		)
+		notification_user = (
+			frappe.db.get_value("User", {"name": manager_user, "enabled": 1}, "name")
+			if manager_user
+			else None
+		)
+
+		if notification_user:
+			document_url = frappe.utils.get_url_to_form(doc.doctype, doc.name)
+			customer_name = frappe.utils.escape_html(doc.customer_name or customer or "")
+			document_type = "Quotation" if doc.doctype == "Quotation" else "Sales Order"
+			try:
+				frappe.get_doc(
+					{
+						"doctype": "Notification Log",
+						"type": "Alert",
+						"for_user": notification_user,
+						"from_user": frappe.session.user,
+						"document_type": doc.doctype,
+						"document_name": doc.name,
+						"title": f"{document_type} Approved: {doc.name}",
+						"description": (
+							f'{document_type} <a href="{document_url}">'
+							f"{frappe.utils.escape_html(doc.name)}</a> for "
+							f"<strong>{customer_name}</strong> has been approved."
+						),
+					}
+				).insert(ignore_permissions=True)
+			except Exception:
+				frappe.log_error(
+					title=f"Failed system notification for approved {doc.doctype} {doc.name}",
+					message=frappe.get_traceback(),
+				)
+		else:
+			frappe.logger("events").warning(
+				f"No enabled User account found for parent territory manager {parent_manager} "
+				f"on {doc.doctype} {doc.name}; skipping system notification."
+			)
 
 	# Format labels based on DocType
 	if doc.doctype == "Quotation":
