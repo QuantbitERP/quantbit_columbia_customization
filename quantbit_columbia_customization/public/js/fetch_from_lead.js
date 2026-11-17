@@ -209,16 +209,22 @@ async function clearOpportunityCustomerDetails(frm) {
 async function fetchCustomerCity(frm, customerName, isCurrentCustomer) {
     if (!customerName) return;
 
-    const response = await frappe.db.get_value("Customer", customerName, "custom_city");
+    const response = await frappe.db.get_value("Customer", customerName, [
+        "custom_city",
+        "custom_state",
+    ]);
     if (!isCurrentCustomer() || !response?.message) return;
 
-    const city = response.message.custom_city || "";
+    const customer = response.message;
+    const city = customer.custom_city || "";
     const cityMaster = city && (await frappe.db.exists("City Master", city)) ? city : "";
     if (!isCurrentCustomer()) return;
 
     frm._setting_opportunity_customer_details = true;
     try {
         await frm.set_value("custom_city_name", cityMaster);
+        if (!isCurrentCustomer()) return;
+        await frm.set_value("custom_state", customer.custom_state || "");
     } finally {
         frm._setting_opportunity_customer_details = false;
     }
@@ -407,7 +413,11 @@ frappe.ui.form.on("Quotation", {
             ) {
                 fetchFromLead(frm, frm.doc.party_name);
             }
-        } else if (frm.doc.quotation_to === "Customer" && frm.doc.party_name && !frm.doc.custom_city_name) {
+        } else if (
+            frm.doc.quotation_to === "Customer" &&
+            frm.doc.party_name &&
+            (!frm.doc.custom_city_name || !frm.doc.custom_state)
+        ) {
             const customer = frm.doc.party_name;
             fetchCustomerCity(frm, customer, () => (
                 frm.doc.quotation_to === "Customer" && frm.doc.party_name === customer

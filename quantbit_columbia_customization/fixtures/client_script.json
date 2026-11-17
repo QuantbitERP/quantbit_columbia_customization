@@ -81,10 +81,10 @@
   "doctype": "Client Script",
   "dt": "Customer",
   "enabled": 1,
-  "modified": "2026-10-31 17:17:53.062349",
+  "modified": "2026-11-17 17:36:59.914396",
   "module": "Quantbit Columbia Customization",
   "name": "Customer city and state from lead",
-  "script": "\nfrappe.ui.form.on(\"Customer\", {\n    lead_name: function(frm) {\n        if (!frm.doc.lead_name) return;\n\n        frappe.db.get_doc(\"Lead\", frm.doc.lead_name).then(lead => {\n            frm.set_value(\"custom_state\", lead.custom_state_name);\n            frm.set_value(\"custom_city\", lead.custom_city_name);\n        });\n    },\n\n    refresh: function(frm) {\n        if (frm.doc.lead_name) {\n            frm.trigger(\"lead_name\");\n        }\n    }\n});\n",
+  "script": "frappe.ui.form.on(\"Customer\", {\n    lead_name: function(frm) {\n        if (!frm.doc.lead_name) return;\n\n        frappe.db.get_doc(\"Lead\", frm.doc.lead_name).then(lead => {\n            frm.set_value(\"custom_state\", lead.custom_state_name);\n            frm.set_value(\"custom_city\", lead.custom_city_name);\n        });\n    },\n    \n    custom_kyc_next_aproval_date: function (frm) {\n        set_kyc_expiry_date(frm);\n    },\n\n\n    refresh: function(frm) {\n        if (frm.doc.lead_name) {\n            frm.trigger(\"lead_name\");\n        }\n        if (frm.doc.custom_kyc_next_aproval_date && !frm.doc.kyc_expiry_date) {\n            set_kyc_expiry_date(frm);\n        }\n\n    }\n});\nfunction set_kyc_expiry_date(frm) {\n    if (frm.doc.custom_kyc_next_aproval_date) {\n        // 1 day before the next approval date\n        let expiry = frappe.datetime.add_days(frm.doc.custom_kyc_next_aproval_date, -1);\n        frm.set_value('kyc_expiry_date', expiry);\n    } else {\n        frm.set_value('kyc_expiry_date', null);\n    }\n}",
   "view": "Form"
  },
  {
