@@ -302,3 +302,188 @@ def send_unapproved_items_alert(
             "recipient": target_recipient,
             "email_sent": False,
         }
+
+
+ACTIVE_STOCK_REORDER_ALERTS_CACHE_KEY = "stock_reorder_alert_active_v2"
+
+
+def send_stock_reorder_alert(force: bool = False) -> dict:
+    """Email newly low or negative stock items to the inventory contact."""
+    logger = frappe.logger("stock_reorder_alert")
+    reorder_rows = frappe.db.sql(
+        """
+        SELECT
+            ir.parent AS item_code,
+            i.item_name,
+            i.stock_uom,
+            ir.warehouse,
+            ir.warehouse_group,
+            ir.warehouse_reorder_level AS reorder_level
+        FROM `tabItem Reorder` ir
+        INNER JOIN `tabItem` i ON i.name = ir.parent
+        WHERE i.disabled = 0
+            AND i.is_stock_item = 1
+            AND IFNULL(ir.warehouse_reorder_level, 0) > 0
+        """,
+        as_dict=True,
+    )
+
+    negative_stock_rows = frappe.db.sql(
+        """
+        SELECT
+            b.item_code,
+            i.item_name,
+            i.stock_uom,
+            b.warehouse,
+            b.actual_qty
+        FROM `tabBin` b
+        INNER JOIN `tabItem` i ON i.name = b.item_code
+        WHERE b.actual_qty < 0
+            AND i.disabled = 0
+            AND i.is_stock_item = 1
+        """,
+        as_dict=True,
+    )
+
+    if not reorder_rows and not negative_stock_rows:
+        frappe.cache.set_value(ACTIVE_STOCK_REORDER_ALERTS_CACHE_KEY, [])
+        logger.info("No active reorder levels or negative stock quantities were found.")
+        return {"status": "success", "items_count": 0, "email_sent": False}
+
+    item_codes = list({row.item_code for row in reorder_rows} | {row.item_code for row in negative_stock_rows})
+    warehouse_parent = {
+        row.name: row.parent_warehouse
+        for row in frappe.get_all("Warehouse", fields=["name", "parent_warehouse"])
+    }
+    actual_qty_by_scope = {}
+
+    for bin_row in frappe.get_all(
+        "Bin",
+        filters={"item_code": ["in", item_codes]},
+        fields=["item_code", "warehouse", "actual_qty"],
+    ):
+        warehouse = bin_row.warehouse
+        while warehouse:
+            key = (bin_row.item_code, warehouse)
+            actual_qty_by_scope[key] = actual_qty_by_scope.get(key, 0) + bin_row.actual_qty
+            warehouse = warehouse_parent.get(warehouse)
+
+    low_stock_rows = []
+    for row in reorder_rows:
+        scope_warehouse = row.warehouse_group or row.warehouse
+        actual_qty = actual_qty_by_scope.get((row.item_code, scope_warehouse), 0)
+        if actual_qty < row.reorder_level:
+            row.actual_qty = actual_qty
+            row.scope_warehouse = scope_warehouse
+            low_stock_rows.append(row)
+
+    existing_negative_alerts = {
+        (row.item_code, row.warehouse)
+        for row in low_stock_rows
+        if row.actual_qty < 0
+    }
+    reorder_levels_by_warehouse = {
+        (row.item_code, row.warehouse): row.reorder_level
+        for row in reorder_rows
+    }
+    for row in negative_stock_rows:
+        alert_key = (row.item_code, row.warehouse)
+        if alert_key in existing_negative_alerts:
+            continue
+
+        low_stock_rows.append(
+            frappe._dict(
+                {
+                    "item_code": row.item_code,
+                    "item_name": row.item_name,
+                    "stock_uom": row.stock_uom,
+                    "warehouse": row.warehouse,
+                    "warehouse_group": "",
+                    "scope_warehouse": row.warehouse,
+                    "actual_qty": row.actual_qty,
+                    "reorder_level": reorder_levels_by_warehouse.get((row.item_code, row.warehouse), 0),
+                }
+            )
+        )
+        existing_negative_alerts.add(alert_key)
+
+    def get_alert_keys(row) -> list[str]:
+        key = f"{row.item_code}::{row.warehouse}::{row.warehouse_group or ''}"
+        if row.actual_qty < 0:
+            return [key, f"{row.item_code}::{row.warehouse}::negative-stock"]
+        return [key]
+
+    current_alerts = sorted({key for row in low_stock_rows for key in get_alert_keys(row)})
+    previous_alerts = set(frappe.cache.get_value(ACTIVE_STOCK_REORDER_ALERTS_CACHE_KEY) or [])
+    newly_low_rows = low_stock_rows if force else [
+        row
+        for row in low_stock_rows
+        if any(key not in previous_alerts for key in get_alert_keys(row))
+    ]
+
+    if not newly_low_rows:
+        frappe.cache.set_value(ACTIVE_STOCK_REORDER_ALERTS_CACHE_KEY, current_alerts)
+        logger.info(
+            "No new low-stock alerts found; "
+            f"checked {len(reorder_rows)} reorder rows ({len(low_stock_rows)} remain below level)."
+        )
+        return {"status": "success", "items_count": 0, "email_sent": False}
+
+    table_rows = "".join(
+        (
+            "<tr>"
+            f'<td style="border: 1px solid #ddd; padding: 8px; text-align: center;">'
+            f"{escape_html(row.item_code)} - {escape_html(row.item_name or '')}</td>"
+            f'<td style="border: 1px solid #ddd; padding: 8px; text-align: center;">'
+            f"{escape_html(row.warehouse)}</td>"
+            f'<td style="border: 1px solid #ddd; padding: 8px; text-align: center;">'
+            f"{escape_html(row.scope_warehouse)}</td>"
+            f'<td style="border: 1px solid #ddd; padding: 8px; text-align: center;">'
+            f"{row.actual_qty:g} {escape_html(row.stock_uom or '')}</td>"
+            f'<td style="border: 1px solid #ddd; padding: 8px; text-align: center;">'
+            f"{row.reorder_level:g} {escape_html(row.stock_uom or '')}</td>"
+            "</tr>"
+        )
+        for row in newly_low_rows
+    )
+    message = f"""
+    <p style="text-align: center;">The following items are below their reorder level or have negative stock:</p>
+    <table style="border-collapse: collapse; width: 100%; text-align: center; margin: 0 auto;">
+        <thead>
+            <tr>
+                <th style="border: 1px solid #ddd; padding: 8px; text-align: center;">Item</th>
+                <th style="border: 1px solid #ddd; padding: 8px; text-align: center;">Reorder Warehouse</th>
+                <th style="border: 1px solid #ddd; padding: 8px; text-align: center;">Stock Quantity Scope</th>
+                <th style="border: 1px solid #ddd; padding: 8px; text-align: center;">Actual Qty</th>
+                <th style="border: 1px solid #ddd; padding: 8px; text-align: center;">Reorder Level / Zero</th>
+            </tr>
+        </thead>
+        <tbody>{table_rows}</tbody>
+    </table>
+    """
+
+    try:
+        frappe.sendmail(
+            recipients=[DEFAULT_RECIPIENT],
+            subject=f"Stock Alert: {len(newly_low_rows)} item(s) below reorder level or with negative stock",
+            message=message,
+            now=True,
+        )
+    except Exception:
+        frappe.log_error(
+            title="Failed to send stock reorder alert",
+            message=frappe.get_traceback(),
+        )
+        raise
+
+    frappe.cache.set_value(ACTIVE_STOCK_REORDER_ALERTS_CACHE_KEY, current_alerts)
+    logger.info(
+        f"Sent stock reorder alert for {len(newly_low_rows)} item/warehouse row(s) "
+        f"to {DEFAULT_RECIPIENT}."
+    )
+    return {
+        "status": "success",
+        "items_count": len(newly_low_rows),
+        "recipient": DEFAULT_RECIPIENT,
+        "email_sent": True,
+    }
