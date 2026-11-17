@@ -1278,5 +1278,53 @@
   "property_type": "Check",
   "row_name": null,
   "value": "0"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Customer",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocField",
+  "field_name": "kyc_expiry_date",
+  "is_system_generated": 0,
+  "modified": "2026-11-17 12:33:03.723726",
+  "module": "Quantbit Columbia Customization",
+  "name": "Customer-kyc_expiry_date-read_only",
+  "property": "read_only",
+  "property_type": "Check",
+  "row_name": null,
+  "value": "0"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Customer",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocField",
+  "field_name": "kyc_status",
+  "is_system_generated": 0,
+  "modified": "2026-11-17 12:33:21.727077",
+  "module": "Quantbit Columbia Customization",
+  "name": "Customer-kyc_status-read_only",
+  "property": "read_only",
+  "property_type": "Check",
+  "row_name": null,
+  "value": "0"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Quotation",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocType",
+  "field_name": null,
+  "is_system_generated": 0,
+  "modified": "2026-11-17 12:29:42.377240",
+  "module": "Quantbit Columbia Customization",
+  "name": "Quotation-main-field_order",
+  "property": "field_order",
+  "property_type": "Data",
+  "row_name": null,
+  "value": "[\"workflow_state\", \"customer_section\", \"naming_series\", \"quotation_to\", \"party_name\", \"customer_name\", \"transaction_date\", \"valid_till\", \"is_reverse_charge\", \"is_export_with_gst\", \"column_break_7\", \"custom_city_name\", \"custom_state\", \"territory\", \"custom_sales_zone\", \"custom_print_format\", \"column_break1\", \"order_type\", \"company\", \"custom_posting_date_time\", \"has_unit_price_items\", \"amended_from\", \"custom_packing_format\", \"currency_and_price_list\", \"currency\", \"conversion_rate\", \"column_break2\", \"selling_price_list\", \"price_list_currency\", \"plc_conversion_rate\", \"ignore_pricing_rule\", \"items_section\", \"scan_barcode\", \"last_scanned_warehouse\", \"items\", \"custom_section_break_kvjls\", \"custom_column_break_jkzzo\", \"custom_per_litre\", \"custom_column_break_chgqz\", \"custom_column_break_aecqm\", \"custom_freight_amount\", \"sec_break23\", \"total_qty\", \"total_net_weight\", \"column_break_28\", \"base_total\", \"base_net_total\", \"column_break_31\", \"total\", \"net_total\", \"taxes_section\", \"tax_category\", \"taxes_and_charges\", \"column_break_36\", \"shipping_rule\", \"column_break_34\", \"incoterm\", \"named_place\", \"section_break_36\", \"taxes\", \"section_break_39\", \"base_total_taxes_and_charges\", \"column_break_42\", \"total_taxes_and_charges\", \"totals\", \"base_grand_total\", \"base_rounding_adjustment\", \"base_rounded_total\", \"base_in_words\", \"column_break3\", \"grand_total\", \"rounding_adjustment\", \"rounded_total\", \"disable_rounded_total\", \"in_words\", \"section_break_44\", \"apply_discount_on\", \"base_discount_amount\", \"coupon_code\", \"column_break_46\", \"additional_discount_percentage\", \"discount_amount\", \"referral_sales_partner\", \"sec_tax_breakup\", \"other_charges_calculation\", \"item_wise_tax_details\", \"section_gst_breakup\", \"gst_breakup_table\", \"bundle_items_section\", \"packed_items\", \"pricing_rule_details\", \"pricing_rules\", \"address_and_contact_tab\", \"billing_address_section\", \"customer_address\", \"address_display\", \"billing_address_gstin\", \"gst_category\", \"place_of_supply\", \"col_break98\", \"contact_person\", \"contact_display\", \"contact_mobile\", \"contact_email\", \"shipping_address_section\", \"shipping_address_name\", \"column_break_81\", \"shipping_address\", \"company_address_section\", \"company_address\", \"company_gstin\", \"company_address_display\", \"column_break_87\", \"company_contact_person\", \"terms_tab\", \"payment_schedule_section\", \"payment_terms_template\", \"payment_schedule\", \"terms_section_break\", \"tc_name\", \"terms\", \"more_info_tab\", \"auto_repeat_section\", \"auto_repeat\", \"update_auto_repeat_reference\", \"print_settings\", \"letter_head\", \"group_same_items\", \"column_break_73\", \"select_print_heading\", \"language\", \"lost_reasons_section\", \"custom_lost_type\", \"lost_reasons\", \"competitors\", \"column_break_117\", \"order_lost_reason\", \"utm_analytics_section\", \"utm_source\", \"utm_medium\", \"column_break_fozg\", \"utm_campaign\", \"utm_content\", \"additional_info_section\", \"status\", \"customer_group\", \"title\", \"column_break_108\", \"opportunity\", \"enq_det\", \"supplier_quotation\", \"connections_tab\"]"
  }
 ]
