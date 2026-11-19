@@ -51,13 +51,8 @@ def notify_document_approval(doc, method=None):
 	elif not territory and customer:
 		territory = frappe.db.get_value("Customer", customer, "territory")
 
-	# Sales Order approval email goes to the same parent territory manager as its system notification.
-	if doc.doctype == "Sales Order":
-		manager_sales_person = _get_parent_territory_manager(territory)
-	else:
-		manager_sales_person = (
-			frappe.db.get_value("Territory", territory, "territory_manager") if territory else None
-		)
+	# Send approval emails to the parent territory manager, matching the system notification.
+	manager_sales_person = _get_parent_territory_manager(territory)
 	manager_user = frappe.db.get_value("Sales Person", manager_sales_person, "custom_user_id") if manager_sales_person else None
 	manager_email = frappe.db.get_value("User", manager_user, "email") if manager_user else None
 	recipient_email = (
@@ -203,6 +198,7 @@ def notify_document_approval(doc, method=None):
 			],
 			reference_doctype=doc.doctype,
 			reference_name=doc.name,
+			print_letterhead=True,
 			now=True,
 		)
 	except Exception:

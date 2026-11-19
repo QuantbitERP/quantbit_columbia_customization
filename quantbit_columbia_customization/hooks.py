@@ -85,7 +85,10 @@ doc_events = {
         
     },
     "Sales Order": {
-        "on_update": "quantbit_columbia_customization.public.py.so_exceeds_credit_limit.notify_sales_order_credit_limit_exceeded",
+        "on_update": [
+            "quantbit_columbia_customization.public.py.so_exceeds_credit_limit.notify_sales_order_credit_limit_exceeded",
+            
+        ],
         "on_submit": "quantbit_columbia_customization.public.py.events.notify_document_approval",
     },
 }
@@ -262,7 +265,8 @@ scheduler_events = {
 			"quantbit_columbia_customization.public.py.events.notify_unapproved_customers",
 			"quantbit_columbia_customization.public.py.item_approval_reminder.send_unapproved_items_alert",
             "quantbit_columbia_customization.public.py.item_approval_reminder.send_stock_reorder_alert",
-			# "quantbit_columbia_customization.duplicate_customer_notification.notify_duplicate_customers",
+            "quantbit_columbia_customization.public.py.kyc_expiry_reminder.send_kyc_expiry_reminder",
+            # "quantbit_columbia_customization.duplicate_customer_notification.notify_duplicate_customers",
 		],
 	},
 }
