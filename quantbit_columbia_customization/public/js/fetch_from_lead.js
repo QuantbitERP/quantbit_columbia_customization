@@ -67,6 +67,7 @@ function fetchFromLead(frm, leadName) {
         setFieldIfExists(frm, ["custom_state", "custom_state_name"], "");
         setFieldIfExists(frm, ["territory"], "");
         setFieldIfExists(frm, ["custom_sales_zone", "sales_zone"], "");
+        setFieldIfExists(frm, ["whatsapp", "whatsapp_no"], "");
         return;
     }
 
@@ -78,6 +79,7 @@ function fetchFromLead(frm, leadName) {
             "state",
             "territory",
             "custom_sales_zone",
+            "whatsapp_no",
         ])
         .then((response) => {
             if (!response || !response.message) return;
@@ -95,8 +97,12 @@ function fetchFromLead(frm, leadName) {
             const state = data.custom_state_name || "";
             const territory = data.territory || "";
             const salesZone = data.custom_sales_zone || "";
+            const whatsappNo = data.whatsapp_no || "";
 
-            // 1. City Name
+            // 1. WhatsApp Number
+            setFieldIfExists(frm, ["whatsapp", "whatsapp_no"], whatsappNo);
+
+            // 2. City Name
             if (city) {
                 setFieldIfExists(frm, ["custom_city_name"], city);
             } else if (data.city) {
@@ -107,7 +113,7 @@ function fetchFromLead(frm, leadName) {
                 });
             }
 
-            // 2. State
+            // 3. State
             if (state) {
                 setFieldIfExists(frm, ["custom_state", "custom_state_name"], state);
             } else if (data.state) {
@@ -118,12 +124,12 @@ function fetchFromLead(frm, leadName) {
                 });
             }
 
-            // 3. Territory
+            // 4. Territory
             if (territory) {
                 setFieldIfExists(frm, ["territory"], territory);
             }
 
-            // 4. Sales Zone
+            // 5. Sales Zone
             if (salesZone) {
                 setSalesZone(frm, salesZone);
             } else if (territory) {
@@ -200,6 +206,7 @@ async function clearOpportunityCustomerDetails(frm) {
         await frm.set_value("custom_city_name", "");
         await frm.set_value("territory", "");
         await frm.set_value("custom_sales_zone", "");
+        await frm.set_value("whatsapp", "");
         // await frm.set_value("custom_price_list", "");
     } finally {
         frm._setting_opportunity_customer_details = false;
@@ -475,7 +482,8 @@ frappe.ui.form.on("Opportunity", {
                 !frm.doc.custom_city_name ||
                 !stateVal ||
                 !frm.doc.territory ||
-                !frm.doc.custom_sales_zone
+                !frm.doc.custom_sales_zone ||
+                !frm.doc.whatsapp
             ) {
                 fetchFromLead(frm, frm.doc.party_name);
             }

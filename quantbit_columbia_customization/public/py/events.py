@@ -181,6 +181,11 @@ def notify_document_approval(doc, method=None):
 		or doc.meta.default_print_format
 		or "Standard"
 	)
+	letterhead = getattr(doc, "letter_head", None)
+	if not letterhead and getattr(doc, "company", None):
+		letterhead = frappe.db.get_value("Company", doc.company, "default_letter_head")
+	if not letterhead:
+		letterhead = frappe.db.get_value("Letter Head", {"is_default": 1}, "name")
 
 	try:
 		frappe.sendmail(
@@ -194,6 +199,7 @@ def notify_document_approval(doc, method=None):
 					"name": doc.name,
 					"print_format": selected_print_format,
 					"file_name": doc.name,
+					"letterhead": letterhead,
 				}
 			],
 			reference_doctype=doc.doctype,
