@@ -103,10 +103,10 @@
   "doctype": "Client Script",
   "dt": "Sales Order",
   "enabled": 1,
-  "modified": "2026-11-19 11:51:20.337385",
+  "modified": "2026-11-23 09:56:17.754090",
   "module": "Quantbit Columbia Customization",
   "name": "Custom Sales Order",
-  "script": "frappe.ui.form.on('Sales Order', {\n    custom_customers_purchase_order_document_: function(frm) {\n\n        let file_url = frm.doc.custom_customers_purchase_order_document_;\n\n        if (!file_url) {\n            return;\n        }\n\n        let allowed_extensions = ['pdf', 'jpeg'];\n\n        let extension = file_url.split('.').pop().toLowerCase();\n\n        if (!allowed_extensions.includes(extension)) {\n\n            frappe.msgprint({\n                title: 'Invalid File Format',\n                indicator: 'red',\n                message: 'Only PDF and JPEG files are allowed.'\n            });\n\n            frm.set_value('custom_customers_purchase_order_document_', '');\n        }\n    }\n});",
+  "script": "frappe.ui.form.on('Sales Order', {\n\n    // Trigger when the Customer's Purchase Order Document field value changes\n    custom_customers_purchase_order_document_: function(frm) {\n\n        // Get the uploaded file URL\n        let file_url = frm.doc.custom_customers_purchase_order_document_;\n\n        // Stop execution if no file is uploaded\n        if (!file_url) {\n            return;\n        }\n\n        // Define the allowed file extensions\n        let allowed_extensions = ['pdf', 'jpeg'];\n\n        // Extract the file extension and convert it to lowercase\n        let extension = file_url.split('.').pop().toLowerCase();\n\n        // Check whether the uploaded file extension is allowed\n        if (!allowed_extensions.includes(extension)) {\n\n            // Display an error message if the file format is invalid\n            frappe.msgprint({\n                title: 'Invalid File Format',\n                indicator: 'red',\n                message: 'Only PDF and JPEG files are allowed.'\n            });\n\n            // Clear the field if the uploaded file format is not allowed\n            frm.set_value('custom_customers_purchase_order_document_', '');\n        }\n    }\n});",
   "view": "Form"
  }
 ]
