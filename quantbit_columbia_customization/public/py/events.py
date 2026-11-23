@@ -2,23 +2,29 @@ import frappe
 
 
 def _get_parent_territory_manager(territory):
+	"""Return the first territory manager above the supplied territory."""
 	if not territory:
 		return None
 
-	territory_doc = frappe.db.get_value(
-		"Territory",
-		territory,
-		["parent_territory", "is_group", "territory_manager"],
-		as_dict=True,
-	)
-	if not territory_doc:
-		return None
+	current = territory
+	visited = set()
+	while current and current not in visited:
+		visited.add(current)
+		territory_doc = frappe.db.get_value(
+			"Territory",
+			current,
+			["parent_territory", "is_group", "territory_manager"],
+			as_dict=True,
+		)
+		if not territory_doc:
+			return None
 
-	if territory_doc.is_group:
-		return territory_doc.territory_manager
+		if current != territory and territory_doc.territory_manager:
+			return territory_doc.territory_manager
+		if territory_doc.is_group and territory_doc.territory_manager:
+			return territory_doc.territory_manager
 
-	if territory_doc.parent_territory:
-		return frappe.db.get_value("Territory", territory_doc.parent_territory, "territory_manager")
+		current = territory_doc.parent_territory
 
 	return None
 
@@ -38,6 +44,18 @@ def notify_document_approval(doc, method=None):
 		# If no workflow_state, only proceed when submitted
 		return
 
+	# on_update runs whenever a document is saved. Approval emails for workflow
+	# approvals should only be sent after the document is submitted.
+	if method == "on_update" and doc.docstatus != 1:
+		return
+
+	# on_update runs whenever a document is saved. Do not resend when it is
+	# already Approved and the approval state itself did not just change.
+	if method == "on_update":
+		previous = doc.get_doc_before_save() if hasattr(doc, "get_doc_before_save") else None
+		if previous and getattr(previous, "workflow_state", None) == "Approved":
+			return
+
 	doc.flags.approval_notified = True
 
 	# Determine customer & territory
@@ -54,12 +72,16 @@ def notify_document_approval(doc, method=None):
 	# Send approval emails to the parent territory manager, matching the system notification.
 	manager_sales_person = _get_parent_territory_manager(territory)
 	manager_user = frappe.db.get_value("Sales Person", manager_sales_person, "custom_user_id") if manager_sales_person else None
-	manager_email = frappe.db.get_value("User", manager_user, "email") if manager_user else None
-	recipient_email = (
-		manager_email
-		or manager_user
-		or (frappe.db.get_value("User", manager_sales_person, "email") if manager_sales_person else None)
+	manager_email = (
+		frappe.db.get_value("User", {"name": manager_user, "enabled": 1}, "email")
+		if manager_user
+		else None
 	)
+	if not manager_email and manager_sales_person:
+		manager_email = frappe.db.get_value(
+			"User", {"name": manager_sales_person, "enabled": 1}, "email"
+		)
+	recipient_email = manager_email
 	if not recipient_email:
 		frappe.logger("events").warning(f"No recipient found for approval notification of {doc.doctype} {doc.name}")
 		return

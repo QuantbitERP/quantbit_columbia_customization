@@ -267,6 +267,7 @@ async function fetchPriceListFromQuotationOpportunity(frm) {
 
 // ---------------- Sales Order / Sales Invoice / Delivery Note Fetch Logic ----------------
 function fetchSalesZoneForSalesOrder(frm) {
+    const wasNew = frm.is_new();
     const customer = frm.doc.customer;
 
     // Check 1: Quotation link from items
@@ -291,13 +292,16 @@ function fetchSalesZoneForSalesOrder(frm) {
                 "custom_state",
             ])
             .then((qRes) => {
+                if (wasNew && !frm.is_new()) return;
                 const qDoc = qRes?.message;
                 if (!qDoc) return;
 
-                if (qDoc.custom_sales_zone) {
-                    setSalesZone(frm, qDoc.custom_sales_zone);
-                } else if (qDoc.quotation_to === "Lead" && qDoc.party_name) {
+                if (qDoc.quotation_to === "Lead" && qDoc.party_name) {
+                    // Fetch city and state from the source Lead when the Sales Order
+                    // is created using Create > Sales Order from a Quotation.
                     fetchLeadSalesZoneForSalesOrder(frm, qDoc.party_name);
+                } else if (qDoc.custom_sales_zone) {
+                    setSalesZone(frm, qDoc.custom_sales_zone);
                 }
 
                 if (!frm.doc.territory && qDoc.territory) {
@@ -322,6 +326,7 @@ function fetchSalesZoneForSalesOrder(frm) {
                 "customer_name",
             ])
             .then((cRes) => {
+                if (wasNew && !frm.is_new()) return;
                 const cDoc = cRes?.message;
                 if (!cDoc) return;
 
@@ -339,6 +344,7 @@ function fetchSalesZoneForSalesOrder(frm) {
 
 function fetchLeadSalesZoneForSalesOrder(frm, leadName) {
     if (!leadName) return;
+    const wasNew = frm.is_new();
 
     frappe.db
         .get_value("Lead", leadName, [
@@ -350,6 +356,7 @@ function fetchLeadSalesZoneForSalesOrder(frm, leadName) {
             "state",
         ])
         .then((lRes) => {
+            if (wasNew && !frm.is_new()) return;
             const lData = lRes?.message;
             if (!lData) return;
 
@@ -363,11 +370,22 @@ function fetchLeadSalesZoneForSalesOrder(frm, leadName) {
             if (lData.territory && !frm.doc.territory) {
                 setFieldIfExists(frm, ["territory"], lData.territory);
             }
-            if (lData.custom_city_name && !frm.doc.custom_city_name) {
-                setFieldIfExists(frm, ["custom_city_name"], lData.custom_city_name);
+            const cityName = lData.custom_city_name || lData.city || "";
+            const stateName = lData.custom_state_name || lData.state || "";
+
+            if (cityName && !frm.doc.custom_city_name) {
+                setFieldIfExists(frm, ["custom_city_name"], cityName);
             }
-            if (lData.custom_state_name && !frm.doc.custom_state) {
-                setFieldIfExists(frm, ["custom_state", "custom_state_name"], lData.custom_state_name);
+            if (stateName && !frm.doc.custom_state && !frm.doc.custom_state_name) {
+                setFieldIfExists(frm, ["custom_state", "custom_state_name"], stateName);
+            } else if (cityName && !frm.doc.custom_state && !frm.doc.custom_state_name) {
+                frappe.db.get_value("City Master", cityName, "state").then((cityRes) => {
+                    if (wasNew && !frm.is_new()) return;
+                    const cityState = cityRes?.message?.state;
+                    if (cityState && !frm.doc.custom_state && !frm.doc.custom_state_name) {
+                        setFieldIfExists(frm, ["custom_state", "custom_state_name"], cityState);
+                    }
+                });
             }
         });
 }
@@ -514,10 +532,7 @@ frappe.ui.form.on("Sales Order", {
     },
     refresh(frm) {
         fetchPriceListFromQuotationOpportunity(frm);
-        if (
-            !frm.doc.sales_zone &&
-            (frm.doc.customer || (frm.doc.items && frm.doc.items.length))
-        ) {
+        if (frm.is_new() && (frm.doc.customer || (frm.doc.items && frm.doc.items.length))) {
             fetchSalesZoneForSalesOrder(frm);
         }
     },
