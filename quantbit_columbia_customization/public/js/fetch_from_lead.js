@@ -99,7 +99,7 @@ function fetchFromLead(frm, leadName) {
             const salesZone = data.custom_sales_zone || "";
             const whatsappNo = data.whatsapp_no || "";
 
-            // 1. WhatsApp Number
+            // Fetch the WhatsApp number from the Lead and set it on the target form.
             setFieldIfExists(frm, ["whatsapp", "whatsapp_no"], whatsappNo);
 
             // 2. City Name

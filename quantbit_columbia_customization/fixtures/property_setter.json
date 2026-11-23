@@ -1454,5 +1454,5 @@
   "property_type": "Data",
   "row_name": null,
   "value": "eval:doc.workflow_state == \"Pending\""
- }
+ } 
 ]
