@@ -69,6 +69,28 @@ async function fetchSalesOrderCustomerLocation(frm) {
 	await frm.set_value("custom_state", state);
 }
 
+async function fetchSalesOrderCustomerKycExpiryDate(frm) {
+	const wasNew = frm.is_new();
+	const customer = frm.doc.customer;
+
+	if (!customer) {
+		await frm.set_value("custom_kyc_expiry_date", null);
+		return;
+	}
+
+	try {
+		const response = await frappe.db.get_value("Customer", customer, "kyc_expiry_date");
+
+		if (frm.doc.customer !== customer) return;
+		if (wasNew && !frm.is_new()) return;
+
+		await frm.set_value("custom_kyc_expiry_date", response.message?.kyc_expiry_date || null);
+	} catch (error) {
+		console.error(`Failed to fetch KYC Expiry Date for Customer ${customer}:`, error);
+		frappe.msgprint(__("Could not fetch the KYC Expiry Date for Customer {0}.", [customer]));
+	}
+}
+
 function fetchCustomerTerritorySalesZone(frm) {
 	const territory = frm.doc.territory;
 	const isCurrentTerritory = () => frm.doc.territory === territory;
@@ -139,10 +161,12 @@ frappe.ui.form.on("Quotation", {
 frappe.ui.form.on("Sales Order", {
 	customer(frm) {
 		fetchSalesOrderCustomerLocation(frm);
+		fetchSalesOrderCustomerKycExpiryDate(frm);
 	},
 	refresh(frm) {
 		if (frm.is_new() && frm.doc.customer) {
 			fetchSalesOrderCustomerLocation(frm);
+			fetchSalesOrderCustomerKycExpiryDate(frm);
 		}
 	},
 });
