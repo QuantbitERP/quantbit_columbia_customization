@@ -4,6 +4,18 @@ from erpnext.selling.doctype.quotation.quotation import Quotation as BaseQuotati
 from quantbit_columbia_customization.public.py.setup import ensure_quotation_lost_workflow_state
 
 
+@frappe.whitelist()
+def make_quotation(source_name, target_doc=None):
+    from erpnext.crm.doctype.opportunity.opportunity import make_quotation as make_opportunity_quotation
+
+    quotation = make_opportunity_quotation(source_name, target_doc)
+    price_list = frappe.db.get_value("Opportunity", source_name, "custom_price_list")
+    if price_list:
+        quotation.selling_price_list = price_list
+
+    return quotation
+
+
 class Quotation(BaseQuotation):
     @frappe.whitelist()
     def declare_enquiry_lost(self, lost_type=None, lost_reasons_list=None, competitors=None, detailed_reason=None):
