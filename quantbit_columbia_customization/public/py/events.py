@@ -36,24 +36,34 @@ def notify_document_approval(doc, method=None):
 	if getattr(doc.flags, "approval_notified", False):
 		return
 
-	# Only send when workflow state is "Approved" (if workflow is configured)
+	approved_workflow_state = (
+		"Approved By Sales Manager" if doc.doctype == "Quotation" else "Approved"
+	)
+
+	# Only send when the document reaches its configured approval state.
 	if getattr(doc, "workflow_state", None):
-		if doc.workflow_state != "Approved":
+		if doc.workflow_state != approved_workflow_state:
 			return
 	elif doc.docstatus != 1:
 		# If no workflow_state, only proceed when submitted
 		return
 
-	# on_update runs whenever a document is saved. Approval emails for workflow
-	# approvals should only be sent after the document is submitted.
-	if method == "on_update" and doc.docstatus != 1:
+	# Quotations can reach their approved workflow state before submission.
+	if (
+		method == "on_update"
+		and doc.docstatus != 1
+		and not (
+			doc.doctype == "Quotation"
+			and getattr(doc, "workflow_state", None) == approved_workflow_state
+		)
+	):
 		return
 
 	# on_update runs whenever a document is saved. Do not resend when it is
 	# already Approved and the approval state itself did not just change.
 	if method == "on_update":
 		previous = doc.get_doc_before_save() if hasattr(doc, "get_doc_before_save") else None
-		if previous and getattr(previous, "workflow_state", None) == "Approved":
+		if previous and getattr(previous, "workflow_state", None) == approved_workflow_state:
 			return
 
 	doc.flags.approval_notified = True
@@ -178,7 +188,7 @@ def notify_document_approval(doc, method=None):
 
 		<p style="text-align: center; margin: 25px 0;">
 			<a href="{doc_url}"
-			   style="background-color: #4CAF50; color: #ffffff; padding: 12px 28px;
+			   style="background-color: #248aef; color: #ffffff; padding: 12px 28px;
 			          text-decoration: none; border-radius: 5px; font-weight: bold;
 			          display: inline-block; font-size: 14px;">
 				{button_label}
