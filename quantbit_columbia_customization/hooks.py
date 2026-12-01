@@ -99,10 +99,6 @@ doc_events = {
 override_doctype_class = {
     "Quotation": "quantbit_columbia_customization.public.py.custom_quotation.Quotation"
 }
-override_whitelisted_methods = {
-    "erpnext.crm.doctype.opportunity.opportunity.make_quotation":
-        "quantbit_columbia_customization.public.py.custom_quotation.make_quotation"
-}
 after_migrate = ["quantbit_columbia_customization.public.py.setup.configure_quotation_lost_workflow",
         "quantbit_columbia_customization.public.py.custom_user.create_user_fields"]
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
