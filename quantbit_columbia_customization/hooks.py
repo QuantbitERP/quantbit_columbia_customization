@@ -79,7 +79,7 @@ doc_events = {
     },
     "Customer": {
         "on_update": [
-            "quantbit_columbia_customization.public.py.duplicate_customer_notification.check_and_notify_customer_duplicates",
+            # "quantbit_columbia_customization.public.py.duplicate_customer_notification.check_and_notify_customer_duplicates",
             "quantbit_columbia_customization.public.py.so_exceeds_credit_limit.notify_approved_customer_credit_limit_changed",
             
         ],
