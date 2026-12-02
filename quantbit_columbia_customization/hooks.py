@@ -74,12 +74,12 @@ doctype_js = {
 
 doc_events = {
     "Quotation": {
-        "on_update": "quantbit_columbia_customization.public.py.events.notify_document_approval",
-        "on_submit": "quantbit_columbia_customization.public.py.events.notify_document_approval",
+        # "on_update": "quantbit_columbia_customization.public.py.events.notify_document_approval",
+        # "on_submit": "quantbit_columbia_customization.public.py.events.notify_document_approval",
     },
     "Customer": {
         "on_update": [
-            "quantbit_columbia_customization.public.py.duplicate_customer_notification.check_and_notify_customer_duplicates",
+            # "quantbit_columbia_customization.public.py.duplicate_customer_notification.check_and_notify_customer_duplicates",
             "quantbit_columbia_customization.public.py.so_exceeds_credit_limit.notify_approved_customer_credit_limit_changed",
             
         ],
@@ -88,9 +88,9 @@ doc_events = {
     "Sales Order": {
         "on_update": [
             "quantbit_columbia_customization.public.py.so_exceeds_credit_limit.notify_sales_order_credit_limit_exceeded",
-            "quantbit_columbia_customization.public.py.events.notify_document_approval",
+            # "quantbit_columbia_customization.public.py.events.notify_document_approval",
         ],
-        "on_submit": "quantbit_columbia_customization.public.py.events.notify_document_approval",
+        # "on_submit": "quantbit_columbia_customization.public.py.events.notify_document_approval",
     },
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
