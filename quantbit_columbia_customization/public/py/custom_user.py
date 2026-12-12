@@ -13,10 +13,17 @@ def create_user_fields():
             "insert_after": "username"
         },
         {
+            "fieldname": "designation",
+            "label": "Designation",
+            "fieldtype": "Link",
+            "options": "Designation",
+            "insert_after": "sales_zone"
+        },
+        {
             "fieldname": "email_recipient",
             "label": "Email Recipient",
             "fieldtype": "Check",
-            "insert_after": "sales_zone"
+            "insert_after": "designation"
         }
     ]
 

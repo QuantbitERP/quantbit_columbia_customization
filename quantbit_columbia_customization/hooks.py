@@ -97,7 +97,8 @@ doc_events = {
 
 # Override Quotation class to handle Lost Type
 override_doctype_class = {
-    "Quotation": "quantbit_columbia_customization.public.py.custom_quotation.Quotation"
+    "Quotation": "quantbit_columbia_customization.public.py.custom_quotation.Quotation",
+    "Customer": "quantbit_columbia_customization.public.py.custom_customer.CustomCustomer",
 }
 after_migrate = ["quantbit_columbia_customization.public.py.setup.configure_quotation_lost_workflow",
         "quantbit_columbia_customization.public.py.custom_user.create_user_fields"]
