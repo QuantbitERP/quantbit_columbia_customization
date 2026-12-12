@@ -93,13 +93,13 @@ doc_events = {
         # "on_submit": "quantbit_columbia_customization.public.py.events.notify_document_approval",
     },
 }
-# doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
+# doctype_list_js = {"doctype" : "public/js/doctype_list.js"} 
 
 # Override Quotation class to handle Lost Type
 override_doctype_class = {
     "Quotation": "quantbit_columbia_customization.public.py.custom_quotation.Quotation",
     "Customer": "quantbit_columbia_customization.public.py.custom_customer.CustomCustomer",
-}
+} 
 after_migrate = ["quantbit_columbia_customization.public.py.setup.configure_quotation_lost_workflow",
         "quantbit_columbia_customization.public.py.custom_user.create_user_fields"]
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}

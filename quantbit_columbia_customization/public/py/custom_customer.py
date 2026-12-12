@@ -16,3 +16,4 @@ class CustomCustomer(BaseCustomer):
         number = getseries("CUSTOMER-GLOBAL-", 5)
 
         self.name = f"{initials}-{number}"
+        

@@ -52,3 +52,4 @@ def create_user_fields():
             print(
                 f"Custom field '{field['fieldname']}' already exists."
             )
+            
