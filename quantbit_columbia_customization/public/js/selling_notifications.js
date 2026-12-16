@@ -11,7 +11,7 @@
 
 		if (!$bell.length || !$standard_items?.length) return;
 
-		if (sidebar.sidebar_title?.toLowerCase() !== "selling" || sidebar.edit_mode) {
+		if (sidebar.current_module !== "Selling" || sidebar.edit_mode) {
 			remove_notification_filters(sidebar);
 			$bell.appendTo($standard_items);
 			$slot.remove();
@@ -45,7 +45,8 @@
 
 	function setup_sidebar_doctype_menu(sidebar, $bell) {
 		const view = sidebar.notifications?.tabs?.notifications;
-		if (!view?.quantbit_filters_installed) return;
+		const panel = sidebar.notifications?.panel;
+		if (!view?.quantbit_filters_installed || !panel) return;
 
 		let $menu = sidebar.wrapper.find(".quantbit-selling-notification-menu");
 		if (!$menu.length) {
@@ -72,13 +73,23 @@
 		}
 
 		view.quantbit_refresh_sidebar_counts = () => {
-			view.get_notifications_list(1).then((response) => {
-				if (!response.message?.counts) return;
+			frappe.call({
+				method: "quantbit_columbia_customization.public.py.selling_notifications.get_notifications",
+				args: { doctype: notification_doctypes.join(","), limit: 1 },
+				type: "GET",
+			}).then((response) => {
+				if (!response.message?.counts) {
+					console.error("Selling notification count response is missing counts");
+					return;
+				}
 				view.quantbit_counts = response.message.counts;
 				$menu.find(".quantbit-selling-notification-menu-item").each((_, element) => {
 					const $count = $(element).find(".sidebar-notification-count");
 					const count = Number(view.quantbit_counts[$(element).attr("data-doctype")] || 0);
-					$count.text(count > 99 ? "99+" : count).toggleClass("hidden", count === 0);
+					$count
+						.text(count > 99 ? "99+" : count)
+						.attr("aria-label", __("{0} notifications", [count]))
+						.toggleClass("hidden", count === 0);
 				});
 			}).catch((error) => {
 				console.error("Could not load Selling notification counts", error);
@@ -89,8 +100,7 @@
 		$bell.find(".item-anchor").on("click.quantbitSellingNotifications", (event) => {
 			event.preventDefault();
 			event.stopImmediatePropagation();
-			const $dialog = sidebar.wrapper.find(".dropdown-notifications").first();
-			$dialog.addClass("hidden");
+			panel.hide();
 			$menu.toggleClass("open");
 			if ($menu.hasClass("open")) view.quantbit_refresh_sidebar_counts();
 		});
@@ -98,7 +108,8 @@
 
 	function setup_notification_filters(sidebar) {
 		const view = sidebar.notifications?.tabs?.notifications;
-		if (!view || view.quantbit_filters_installed) return;
+		const panel = sidebar.notifications?.panel;
+		if (!view || !panel || view.quantbit_filters_installed) return;
 
 		view.quantbit_filters_installed = true;
 
@@ -118,6 +129,11 @@
 					color: var(--text-color); text-align: left;
 				}
 				.quantbit-selling-notification-menu-item:hover { background: var(--fg-hover-color); }
+				.quantbit-selling-notification-menu-item .sidebar-notification-count {
+					min-width: 20px; padding: 1px 7px; border-radius: 10px;
+					background: var(--surface-gray-2); color: var(--text-muted);
+					font-size: var(--text-sm); font-weight: 400; line-height: 1.2; text-align: center;
+				}
 			</style>`).appendTo("head");
 		}
 		view.quantbit_notification_doctypes = notification_doctypes;
@@ -140,9 +156,9 @@
 		view.quantbit_open_doctype = (doctype) => {
 			view.quantbit_selected_doctype = doctype;
 			view.quantbit_doctype = doctype;
-			const $dialog = sidebar.wrapper.find(".dropdown-notifications").first();
-			$dialog.removeClass("hidden").trigger("show.bs.dropdown");
-			view.render_notifications_dropdown();
+			const notifications_fetched = view.notifications_fetched;
+			panel.show();
+			if (notifications_fetched) view.render_notifications_dropdown();
 		};
 
 		view.update_dropdown = () => {
@@ -189,7 +205,7 @@
 					event.stopImmediatePropagation();
 					view.quantbit_request_id++;
 					view.quantbit_selected_doctype = null;
-					sidebar.wrapper.find(".dropdown-notifications").first().addClass("hidden");
+					panel.hide();
 					sidebar.wrapper.find(".quantbit-selling-notification-menu").addClass("open");
 				});
 				view.container.append($header);
