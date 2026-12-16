@@ -33,19 +33,16 @@ def get_notifications(doctype: str = None, limit: int = 20):
 		order_by="creation desc",
 	)
 
-	counts = dict.fromkeys(ALLOWED_NOTIFICATION_DOCTYPES, 0)
-	count_rows = frappe.get_all(
-		"Notification Log",
-		fields=["document_type", "count(name) as count"],
-		filters={
-			"document_type": ["in", list(ALLOWED_NOTIFICATION_DOCTYPES)],
-			"for_user": frappe.session.user,
-			"read": 0,
-		},
-		group_by="document_type",
-	)
-	for row in count_rows:
-		counts[row.document_type] = row.count
+	counts = {}
+	for notification_doctype in ALLOWED_NOTIFICATION_DOCTYPES:
+		counts[notification_doctype] = frappe.db.count(
+			"Notification Log",
+			filters={
+				"document_type": notification_doctype,
+				"for_user": frappe.session.user,
+				"read": 0,
+			},
+		)
 
 	users = {log.from_user for log in notification_logs if log.from_user}
 	user_info = frappe._dict()
