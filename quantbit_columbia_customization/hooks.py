@@ -282,9 +282,9 @@ scheduler_events = {
 # ------------------------------
 #
 # Specify custom mixins to extend the standard doctype controller.
-# extend_doctype_class = {
-# 	"Task": "quantbit_columbia_customization.custom.task.CustomTaskMixin"
-# }
+extend_doctype_class = {
+    "Notification": "quantbit_columbia_customization.public.py.custom_notification.ZoneWiseNotificationMixin"
+}
 
 # Overriding Methods
 # ------------------------------
