@@ -39,7 +39,7 @@ def create_user_fields():
             "fieldname": "east_zone",
             "label": "East Zone",
             "fieldtype": "Check",
-            "insert_after": "email_recipient"
+            "insert_after": "time_zone"
         },
         {
             "fieldname": "west_zone",
@@ -51,7 +51,7 @@ def create_user_fields():
             "fieldname": "south_zone",
             "label": "South Zone",
             "fieldtype": "Check",
-            "insert_after": "send_welcome_email"
+            "insert_after": "west_zone"
         },
         {
             "fieldname": "north_zone",
