@@ -80,8 +80,6 @@ erpnext.pre_sales.set_as_lost("Quotation");
 
 frappe.ui.form.on("Quotation", {
     refresh: function (frm) {
-        calculate_freight_amount(frm);
-
         if (
             frm.doc.docstatus !== 1 ||
             ["Lost", "Ordered"].includes(frm.doc.status) ||
