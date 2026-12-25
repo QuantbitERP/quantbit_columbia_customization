@@ -17,5 +17,24 @@
   "reference_doctype": "Sales Order",
   "script": "customer_state = frappe.db.get_value(\"Customer\", doc.customer, \"workflow_state\")\r\n\r\nif customer_state != \"Approved\":\r\n    frappe.throw(\r\n        \"Customer \" + str(doc.customer_name or doc.customer)\r\n        + \" is not approved (current status: \" + str(customer_state or \"Not Set\")\r\n        + \"). Sales Order cannot be submitted.\",\r\n        title=\"Customer Not Approved\"\r\n    )",
   "script_type": "DocType Event"
+ },
+ {
+  "allow_guest": 0,
+  "api_method": null,
+  "cron_format": null,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Server Script",
+  "doctype_event": "Before Save",
+  "enable_rate_limit": 0,
+  "event_frequency": "All",
+  "modified": "2026-12-24 11:50:08.870677",
+  "module": "Quantbit Columbia Customization",
+  "name": "Sales Order - Customer Total Validation",
+  "rate_limit_count": 5,
+  "rate_limit_seconds": 86400,
+  "reference_doctype": "Sales Order",
+  "script": "errors = []\n\ncustomer_net = frappe.utils.flt(doc.custom_customer_net_total, 2)\ncustomer_grand = frappe.utils.flt(doc.custom_customer_grand_total, 2)\n\nerp_net = frappe.utils.flt(doc.net_total, 2)\nerp_grand = frappe.utils.flt(doc.grand_total, 2)\n\n# Customer Net Total validation\nif not customer_net:\n    errors.append(\"Please enter Customer Net Total.\")\nelif customer_net != erp_net:\n    errors.append(\n        \"Customer Net Total does not match ERP Net Total.\"\n        + \"<br>Customer Net Total: \" + str(customer_net)\n        + \"<br>ERP Net Total: \" + str(erp_net)\n    )\n\n# Customer Grand Total validation\nif not customer_grand:\n    errors.append(\"Please enter Customer Grand Total.\")\nelif customer_grand != erp_grand:\n    errors.append(\n        \"Customer Grand Total does not match ERP Grand Total.\"\n        + \"<br>Customer Grand Total: \" + str(customer_grand)\n        + \"<br>ERP Grand Total: \" + str(erp_grand)\n    )\n\n# Display all validation errors together\nif errors:\n    frappe.throw(\n        \"<br><br>\".join(errors),\n        title=\"Customer Total Validation\"\n    )",
+  "script_type": "DocType Event"
  }
 ]

@@ -138,5 +138,22 @@ function calculate_freight_amount(frm) {
 
     let freight_amount = total_qty * custom_per_litre;
 
+    // Derive totals from the item rows so that repeated changes do not double-count freight.
+    let base_item_total = 0;
+    let item_total = 0;
+    (frm.doc.items || []).forEach(function (item) {
+        base_item_total += flt(item.base_net_amount);
+        item_total += flt(item.net_amount);
+    });
+
+    if (!base_item_total && flt(frm.doc.base_total)) {
+        base_item_total = flt(frm.doc.base_total) - flt(frm.doc.custom_freight_amount);
+    }
+    if (!item_total && flt(frm.doc.total)) {
+        item_total = flt(frm.doc.total) - flt(frm.doc.custom_freight_amount);
+    }
+
     frm.set_value("custom_freight_amount", freight_amount);
+    frm.set_value("base_total", base_item_total + freight_amount);
+    frm.set_value("total", item_total + freight_amount);
 }

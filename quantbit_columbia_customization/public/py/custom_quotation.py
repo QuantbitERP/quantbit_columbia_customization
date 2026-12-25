@@ -1,10 +1,18 @@
 import frappe
+from frappe.utils import flt
 from erpnext.selling.doctype.quotation.quotation import Quotation as BaseQuotation
 
 from quantbit_columbia_customization.public.py.setup import ensure_quotation_lost_workflow_state
 
 
 class Quotation(BaseQuotation):
+    def validate(self):
+        super().validate()
+        freight_amount = flt(self.total_qty) * flt(self.custom_per_litre)
+        self.custom_freight_amount = freight_amount
+        self.base_total = flt(self.base_total) + freight_amount
+        self.total = flt(self.total) + freight_amount
+
     @frappe.whitelist()
     def declare_enquiry_lost(self, lost_type=None, lost_reasons_list=None, competitors=None, detailed_reason=None):
         """Extended method to store Lost Type before invoking the standard lost workflow.
