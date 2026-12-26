@@ -1,0 +1,132 @@
+# Copyright (c) 2026, Quantbit Technologies Pvt.Ltd. and contributors
+# For license information, please see license.txt
+
+import frappe
+from frappe import _
+
+from erpnext.selling.report.sales_order_analysis import sales_order_analysis
+
+
+def execute(filters=None):
+	if not filters:
+		return [], [], None, []
+
+	filters = frappe._dict(filters)
+	filters.company = filters.get("company") or sales_order_analysis.erpnext.get_default_company()
+	sales_order_analysis.validate_filters(filters)
+
+	data_filters = frappe._dict(filters)
+	data_filters.pop("status", None)
+	data = sales_order_analysis.get_data(data_filters)
+
+	if not data:
+		return [], [], None, []
+
+	payment_orders = get_sales_orders_with_payment_entries(data)
+	customer_names = get_customer_names(data)
+	item_names = get_item_names(data)
+
+	for row in data:
+		row.status = "Completed" if row.sales_order in payment_orders else "To Bill"
+		row.customer_name = customer_names.get(row.customer)
+		row.item_name = item_names.get(row.item_code)
+		if row.sales_order in payment_orders:
+			row.delivered_qty = row.qty
+
+	if filters.get("status"):
+		selected_statuses = filters.status
+		if isinstance(selected_statuses, str):
+			selected_statuses = [selected_statuses]
+		data = [row for row in data if row.status in selected_statuses]
+
+	if not data:
+		return [], [], None, []
+
+	columns = get_columns(filters)
+	so_elapsed_time = {} if filters.get("group_by_item") else sales_order_analysis.get_so_elapsed_time(data)
+	data, chart_data = sales_order_analysis.prepare_data(data, so_elapsed_time, filters)
+
+	return columns, data, None, chart_data
+
+
+def get_sales_orders_with_payment_entries(data):
+	sales_orders = {row.sales_order for row in data}
+	if not sales_orders:
+		return set()
+
+	payment_entry = frappe.qb.DocType("Payment Entry")
+	payment_entry_reference = frappe.qb.DocType("Payment Entry Reference")
+
+	return set(
+		frappe.qb.from_(payment_entry_reference)
+		.join(payment_entry)
+		.on(payment_entry_reference.parent == payment_entry.name)
+		.select(payment_entry_reference.reference_name)
+		.where(
+			(payment_entry_reference.reference_doctype == "Sales Order")
+			& payment_entry_reference.reference_name.isin(sales_orders)
+			& (payment_entry.docstatus == 1)
+		)
+		.distinct()
+		.run(pluck=True)
+	)
+
+
+def get_customer_names(data):
+	customers = {row.customer for row in data}
+	if not customers:
+		return {}
+
+	return {
+		row.name: row.customer_name
+		for row in frappe.get_all(
+			"Customer",
+			filters={"name": ["in", list(customers)]},
+			fields=["name", "customer_name"],
+		)
+	}
+
+
+def get_item_names(data):
+	items = {row.item_code for row in data}
+	if not items:
+		return {}
+
+	return {
+		row.name: row.item_name
+		for row in frappe.get_all(
+			"Item",
+			filters={"name": ["in", list(items)]},
+			fields=["name", "item_name"],
+		)
+	}
+
+
+def get_columns(filters):
+	columns = sales_order_analysis.get_columns(filters)
+
+	customer_column = next((i for i, column in enumerate(columns) if column["fieldname"] == "customer"), None)
+	if customer_column is not None:
+		columns.insert(
+			customer_column + 1,
+			{
+				"label": _("Customer Name"),
+				"fieldname": "customer_name",
+				"fieldtype": "Data",
+				"width": 160,
+			},
+		)
+
+	item_column = next((i for i, column in enumerate(columns) if column["fieldname"] == "item_code"), None)
+	if item_column is not None:
+		columns.insert(
+			item_column + 1,
+			{
+				"label": _("Item Name"),
+				"fieldname": "item_name",
+				"fieldtype": "Data",
+				"width": 160,
+			},
+		)
+
+	return columns

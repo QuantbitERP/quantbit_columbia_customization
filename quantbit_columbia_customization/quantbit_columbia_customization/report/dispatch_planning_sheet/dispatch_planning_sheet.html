@@ -1,0 +1,101 @@
+<style>
+	@page {
+		size: A3 landscape;
+		margin: 8mm;
+	}
+
+	.dispatch-sheet {
+		font-family: Arial, sans-serif;
+		font-size: 7pt;
+		color: #111;
+	}
+
+	.dispatch-sheet h2 {
+		margin: 0 0 8px;
+		text-align: center;
+		font-size: 14pt;
+	}
+
+	.dispatch-sheet .filter-summary {
+		margin-bottom: 8px;
+		font-size: 8pt;
+	}
+
+	.dispatch-sheet table {
+		width: 100%;
+		table-layout: fixed;
+		border-collapse: collapse;
+	}
+
+	.dispatch-sheet th,
+	.dispatch-sheet td {
+		border: 1px solid #555;
+		padding: 3px 2px;
+		vertical-align: middle;
+		overflow-wrap: anywhere;
+	}
+
+	.dispatch-sheet th {
+		text-align: center;
+		font-weight: bold;
+		background: #eee;
+	}
+
+	.dispatch-sheet thead {
+		display: table-header-group;
+	}
+
+	.dispatch-sheet tr {
+		page-break-inside: avoid;
+	}
+</style>
+
+<div class="dispatch-sheet">
+	<h2>{%= __("Dispatch Planning Sheet") %}</h2>
+
+	<div class="filter-summary">
+		{% if (filters.from_date) { %}
+			<strong>{%= __("From Date") %}:</strong> {%= frappe.utils.escape_html(String(filters.from_date)) %}
+		{% } %}
+		{% if (filters.to_date) { %}
+			<strong>{%= __("To Date") %}:</strong> {%= frappe.utils.escape_html(String(filters.to_date)) %}
+		{% } %}
+		{% if (filters.sales_zone) { %}
+			<strong>{%= __("Sales Zone") %}:</strong> {%= frappe.utils.escape_html(String(filters.sales_zone)) %}
+		{% } %}
+		{% if (filters.party) { %}
+			<strong>{%= __("Party (Customer)") %}:</strong> {%= frappe.utils.escape_html(String(filters.party)) %}
+		{% } %}
+		{% if (filters.location) { %}
+			<strong>{%= __("Location") %}:</strong> {%= frappe.utils.escape_html(String(filters.location)) %}
+		{% } %}
+		{% if (filters.supply_from) { %}
+			<strong>{%= __("Supply From") %}:</strong> {%= frappe.utils.escape_html(String(filters.supply_from)) %}
+		{% } %}
+	</div>
+
+	<table>
+		<thead>
+			<tr>
+				{% for (var j = 0; j < report.columns.length; j++) { %}
+					<th>{%= frappe.utils.escape_html(String(report.columns[j].label || "")) %}</th>
+				{% } %}
+			</tr>
+		</thead>
+		<tbody>
+			{% for (var i = 0; i < data.length; i++) { %}
+				<tr>
+					{% for (var j = 0; j < report.columns.length; j++) { %}
+						{% var value = data[i][report.columns[j].fieldname]; %}
+						<td>{%= frappe.utils.escape_html(value == null ? "" : String(value)) %}</td>
+					{% } %}
+				</tr>
+			{% } %}
+			{% if (data.length === 0) { %}
+				<tr>
+					<td colspan="{%= report.columns.length %}">{%= __("No records found") %}</td>
+				</tr>
+			{% } %}
+		</tbody>
+	</table>
+</div>
