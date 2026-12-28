@@ -12,6 +12,8 @@ class Quotation(BaseQuotation):
         self.custom_freight_amount = freight_amount
         self.base_total = flt(self.base_total) + freight_amount
         self.total = flt(self.total) + freight_amount
+        self.base_net_total = flt(self.base_net_total) + freight_amount
+        self.net_total = flt(self.net_total) + freight_amount
 
     @frappe.whitelist()
     def declare_enquiry_lost(self, lost_type=None, lost_reasons_list=None, competitors=None, detailed_reason=None):

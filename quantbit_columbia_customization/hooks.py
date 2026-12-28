@@ -57,6 +57,7 @@ doctype_js = {
     "Sales Order": [
         "public/js/fetch_sales_zone_from_customer.js",
         "public/js/fetch_from_lead.js",
+        "public/js/custom_sales_order.js",
     ],
     "Sales Invoice": "public/js/fetch_sales_zone_from_customer.js",
     "Delivery Note": "public/js/fetch_sales_zone_from_customer.js",
@@ -86,6 +87,8 @@ doc_events = {
         
     },
     "Sales Order": {
+        "validate": "quantbit_columbia_customization.public.py.custom_sales_order.fetch_payment_terms_from_quotation",
+        "before_insert": "quantbit_columbia_customization.public.py.custom_sales_order.fetch_payment_terms_from_quotation",
         "on_update": [
             "quantbit_columbia_customization.public.py.so_exceeds_credit_limit.notify_sales_order_credit_limit_exceeded",
             # "quantbit_columbia_customization.public.py.events.notify_document_approval",
