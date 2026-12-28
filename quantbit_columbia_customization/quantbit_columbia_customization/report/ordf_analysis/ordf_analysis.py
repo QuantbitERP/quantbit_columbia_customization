@@ -22,15 +22,23 @@ def execute(filters=None):
 	if not data:
 		return [], [], None, []
 
-	payment_orders = get_sales_orders_with_payment_entries(data)
+	billed_orders = get_sales_orders_with_billed_invoices(data)
+	completed_orders = get_sales_orders_with_completed_invoices(data)
 	customer_names = get_customer_names(data)
 	item_names = get_item_names(data)
 
 	for row in data:
-		row.status = "Completed" if row.sales_order in payment_orders else "To Bill"
+		order_key = (row.sales_order, row.customer)
+		if order_key in completed_orders:
+			row.status = "Completed"
+		elif order_key in billed_orders:
+			row.status = "Billed"
+		else:
+			row.status = "To Bill"
+
 		row.customer_name = customer_names.get(row.customer)
 		row.item_name = item_names.get(row.item_code)
-		if row.sales_order in payment_orders:
+		if order_key in completed_orders:
 			row.delivered_qty = row.qty
 
 	if filters.get("status"):
@@ -49,26 +57,81 @@ def execute(filters=None):
 	return columns, data, None, chart_data
 
 
-def get_sales_orders_with_payment_entries(data):
-	sales_orders = {row.sales_order for row in data}
-	if not sales_orders:
+def get_submitted_sales_invoices(data):
+	customers = {row.customer for row in data}
+	if not customers:
+		return [], {}
+
+	invoices = frappe.get_all(
+		"Sales Invoice",
+		filters={"docstatus": 1, "customer": ["in", list(customers)]},
+		fields=["name", "customer"],
+	)
+	invoice_customers = {row.name: row.customer for row in invoices}
+	return [row.name for row in invoices], invoice_customers
+
+
+def get_invoice_sales_order_pairs(data, invoice_names, invoice_customers):
+	if not invoice_names:
 		return set()
 
-	payment_entry = frappe.qb.DocType("Payment Entry")
-	payment_entry_reference = frappe.qb.DocType("Payment Entry Reference")
+	sales_orders = {row.sales_order for row in data}
+	invoice_items = frappe.get_all(
+		"Sales Invoice Item",
+		filters={
+			"parent": ["in", invoice_names],
+			"sales_order": ["in", list(sales_orders)],
+		},
+		fields=["parent", "sales_order"],
+	)
 
-	return set(
-		frappe.qb.from_(payment_entry_reference)
-		.join(payment_entry)
-		.on(payment_entry_reference.parent == payment_entry.name)
-		.select(payment_entry_reference.reference_name)
-		.where(
-			(payment_entry_reference.reference_doctype == "Sales Order")
-			& payment_entry_reference.reference_name.isin(sales_orders)
-			& (payment_entry.docstatus == 1)
-		)
-		.distinct()
-		.run(pluck=True)
+	pairs = set()
+	for item in invoice_items:
+		customer = invoice_customers.get(item.parent)
+		if customer:
+			pairs.add((item.sales_order, customer))
+
+	return pairs
+
+
+def get_sales_orders_with_billed_invoices(data):
+	invoice_names, invoice_customers = get_submitted_sales_invoices(data)
+	return get_invoice_sales_order_pairs(data, invoice_names, invoice_customers)
+
+
+def get_sales_orders_with_completed_invoices(data):
+	invoice_names, invoice_customers = get_submitted_sales_invoices(data)
+	if not invoice_names:
+		return set()
+
+	payment_entries = frappe.get_all(
+		"Payment Entry",
+		filters={"docstatus": 1},
+		fields=["name"],
+	)
+	if not payment_entries:
+		return set()
+
+	payment_entry_names = [row.name for row in payment_entries]
+	paid_references = frappe.get_all(
+		"Payment Entry Reference",
+		filters={
+			"parent": ["in", payment_entry_names],
+			"reference_doctype": "Sales Invoice",
+			"reference_name": ["in", invoice_names],
+		},
+		fields=["reference_name"],
+	)
+
+	paid_invoice_names = {row.reference_name for row in paid_references}
+	paid_invoice_customers = {
+		invoice_name: invoice_customers[invoice_name]
+		for invoice_name in paid_invoice_names
+	}
+	return get_invoice_sales_order_pairs(
+		data,
+		list(paid_invoice_names),
+		paid_invoice_customers,
 	)
 
 

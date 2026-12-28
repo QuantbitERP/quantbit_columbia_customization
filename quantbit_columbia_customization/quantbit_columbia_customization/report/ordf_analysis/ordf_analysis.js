@@ -62,10 +62,10 @@ frappe.query_reports["ORDF Analysis"] = {
 			fieldname: "status",
 			label: __("Status"),
 			fieldtype: "MultiSelectList",
-			options: ["To Bill", "Completed"],
+			options: ["To Bill", "Billed", "Completed"],
 			width: "80",
 			get_data: function () {
-				return ["To Bill", "Completed"].map((status) => ({
+				return ["To Bill", "Billed", "Completed"].map((status) => ({
 					value: status,
 					label: __(status),
 					description: "",
