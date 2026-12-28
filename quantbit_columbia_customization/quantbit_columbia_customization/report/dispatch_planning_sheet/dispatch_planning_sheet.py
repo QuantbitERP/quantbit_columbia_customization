@@ -75,11 +75,21 @@ def get_data(filters: dict) -> list[dict]:
 	payment_terms_expression = _field_expression(
 		"so", order_meta, ("payment_terms_template",)
 	)
-	terms_expression = _field_expression("so", order_meta, ("terms",))
-	terms_expression = (
-		f"COALESCE(NULLIF({payment_terms_expression}, ''), {terms_expression})"
+	payment_schedule_expression = """
+		(
+			SELECT GROUP_CONCAT(
+				DISTINCT COALESCE(NULLIF(ps.description, ''), ps.payment_term)
+				SEPARATOR ' | '
+			)
+			FROM `tabPayment Schedule` ps
+			WHERE ps.parent = so.name
+				AND ps.parenttype = 'Sales Order'
+		)
+	"""
+	payment_terms_expression = (
+		f"COALESCE(NULLIF({payment_schedule_expression}, ''), NULLIF({payment_terms_expression}, ''))"
 		if payment_terms_expression != "NULL"
-		else terms_expression
+		else payment_schedule_expression
 	)
 
 	optional_fields = {
@@ -138,7 +148,7 @@ def get_data(filters: dict) -> list[dict]:
 			{optional_fields["credit_note"]} AS credit_note,
 			{optional_fields["basic_freight"]} AS basic_freight,
 			{optional_fields["freight_transport"]} AS freight_transport,
-			{terms_expression} AS payment_terms,
+			{payment_terms_expression} AS payment_terms,
 			{optional_fields["branch_manager"]} AS branch_manager,
 			{warehouse_field} AS supply_from,
 			{optional_fields["dispatch_qty"]} AS dispatch_qty,

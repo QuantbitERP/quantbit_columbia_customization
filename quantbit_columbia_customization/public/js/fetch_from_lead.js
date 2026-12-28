@@ -509,8 +509,45 @@ frappe.ui.form.on("Opportunity", {
     },
 });
 
+function showLeadCustomerName(frm) {
+    const customer = frm.doc.custom_organization_name;
+    const requestId = (frm.__organization_name_request || 0) + 1;
+    frm.__organization_name_request = requestId;
+
+    if (!customer) return;
+
+    frappe.db
+        .get_value("Customer", customer, "customer_name")
+        .then((response) => {
+            if (
+                frm.__organization_name_request !== requestId ||
+                frm.doc.custom_organization_name !== customer
+            ) {
+                return;
+            }
+
+            const customerName = response?.message?.customer_name;
+            const control = frm.fields_dict.custom_organization_name;
+            if (!customerName || !control) return;
+
+            control.title_value_map ||= {};
+            control.title_value_map[customerName] = customer;
+            control.set_input_value(customerName);
+        })
+        .catch((error) => {
+            console.error(`Could not load Customer Name for ${customer}`, error);
+            frappe.msgprint(__("Could not load the selected Customer Name."));
+        });
+}
+
 // ---------------- Lead Form Events ----------------
 frappe.ui.form.on("Lead", {
+    refresh(frm) {
+        showLeadCustomerName(frm);
+    },
+    custom_organization_name(frm) {
+        showLeadCustomerName(frm);
+    },
     territory(frm) {
         if (frm.doc.territory) {
             resolveTerritorySalesZone(frm, frm.doc.territory);

@@ -62,10 +62,10 @@ frappe.query_reports["ORDF Analysis"] = {
 			fieldname: "status",
 			label: __("Status"),
 			fieldtype: "MultiSelectList",
-			options: ["To Bill", "Completed"],
+			options: ["To Bill", "Billed", "Completed"],
 			width: "80",
 			get_data: function () {
-				return ["To Bill", "Completed"].map((status) => ({
+				return ["To Bill", "Billed", "Completed"].map((status) => ({
 					value: status,
 					label: __(status),
 					description: "",
@@ -107,6 +107,18 @@ frappe.query_reports["ORDF Analysis"] = {
 	formatter: function (value, row, column, data, default_formatter) {
 		value = default_formatter(value, row, column, data);
 		let format_fields = ["delivered_qty", "billed_amount"];
+
+		if (column.fieldname == "status" && data) {
+			const colors = {
+				"To Bill": "#0000FF",
+				"Billed": "#FFA500",
+				"Completed": "#008000",
+			};
+			const color = colors[data.status];
+			if (color) {
+				value = `<span style="color:${color};">${value}</span>`;
+			}
+		}
 
 		if (format_fields.includes(column.fieldname) && data && data[column.fieldname] > 0) {
 			value = "<span style='color:green;'>" + value + "</span>";
