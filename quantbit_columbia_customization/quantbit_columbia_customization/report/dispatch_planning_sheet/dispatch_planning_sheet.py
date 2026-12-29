@@ -24,25 +24,26 @@ def _field_expression(alias: str, meta, candidates: tuple[str, ...]) -> str:
 
 def get_columns() -> list[dict]:
 	return [
-		{"label": _("Date"), "fieldname": "date", "fieldtype": "Date", "width": 90},
-		{"label": _("P.O. Number"), "fieldname": "po_no", "fieldtype": "Data", "width": 110},
-		{"label": _("P.O. Date"), "fieldname": "po_date", "fieldtype": "Date", "width": 90},
-		{"label": _("Party Name"), "fieldname": "customer_name", "fieldtype": "Data", "width": 160},
-		{"label": _("Location"), "fieldname": "location", "fieldtype": "Data", "width": 150},
-		{"label": _("Qty"), "fieldname": "qty", "fieldtype": "Float", "width": 80},
-		{"label": _("Unit"), "fieldname": "uom", "fieldtype": "Data", "width": 60},
-		{"label": _("Product"), "fieldname": "product", "fieldtype": "Data", "width": 110},
-		{"label": _("Rate"), "fieldname": "rate", "fieldtype": "Currency", "width": 90},
-		{"label": _("Freight"), "fieldname": "freight", "fieldtype": "Float", "width": 85},
-		{"label": _("Credit Note"), "fieldname": "credit_note", "fieldtype": "Data", "width": 85},
-		{"label": _("Basic Freight"), "fieldname": "basic_freight", "fieldtype": "Data", "width": 95},
-		{"label": _("Freight Transport"), "fieldname": "freight_transport", "fieldtype": "Data", "width": 105},
-		{"label": _("Pymt Terms"), "fieldname": "payment_terms", "fieldtype": "Data", "width": 160},
-		{"label": _("Branch Manager"), "fieldname": "branch_manager", "fieldtype": "Data", "width": 110},
-		{"label": _("Supply From"), "fieldname": "supply_from", "fieldtype": "Link", "options": "Warehouse", "width": 110},
-		{"label": _("Dispatch Qty"), "fieldname": "dispatch_qty", "fieldtype": "Float", "width": 90},
-		{"label": _("Supply Validity"), "fieldname": "supply_validity", "fieldtype": "Date", "width": 100},
-		{"label": _("Dispatch Schedule"), "fieldname": "dispatch_schedule", "fieldtype": "Data", "width": 110},
+		{"label": _("Date"), "fieldname": "date", "fieldtype": "Date", "width": 120},
+		{"label": _("P.O. Number"), "fieldname": "po_no", "fieldtype": "Data", "width": 140},
+		{"label": _("P.O. Date"), "fieldname": "po_date", "fieldtype": "Date", "width": 120},
+		{"label": _("Party Name"), "fieldname": "customer_name", "fieldtype": "Data", "width": 200},
+		{"label": _("Location"), "fieldname": "location", "fieldtype": "Data", "width": 180},
+		{"label": _("Sales Zone"), "fieldname": "sales_zone", "fieldtype": "Data", "width": 150},
+		{"label": _("Quantity"), "fieldname": "qty", "fieldtype": "Float", "width": 120},
+		{"label": _("Unit"), "fieldname": "uom", "fieldtype": "Data", "width": 100},
+		{"label": _("Product"), "fieldname": "product", "fieldtype": "Data", "width": 180},
+		{"label": _("Rate"), "fieldname": "rate", "fieldtype": "Currency", "width": 120},
+		{"label": _("Freight"), "fieldname": "freight", "fieldtype": "Float", "width": 120},
+		{"label": _("Credit Note"), "fieldname": "credit_note", "fieldtype": "Data", "width": 130},
+		{"label": _("Basic Freight"), "fieldname": "basic_freight", "fieldtype": "Data", "width": 140},
+		{"label": _("Freight Transport"), "fieldname": "freight_transport", "fieldtype": "Data", "width": 160},
+		{"label": _("Payment Terms"), "fieldname": "payment_terms", "fieldtype": "Data", "width": 200},
+		{"label": _("Branch Manager"), "fieldname": "branch_manager", "fieldtype": "Data", "width": 160},
+		{"label": _("Supply From"), "fieldname": "supply_from", "fieldtype": "Link", "options": "Warehouse", "width": 160},
+		{"label": _("Dispatch Quantity"), "fieldname": "dispatch_qty", "fieldtype": "Float", "width": 160},
+		{"label": _("Supply Validity"), "fieldname": "supply_validity", "fieldtype": "Date", "width": 140},
+		{"label": _("Dispatch Schedule"), "fieldname": "dispatch_schedule", "fieldtype": "Data", "width": 180},
 	]
 
 
@@ -140,6 +141,7 @@ def get_data(filters: dict) -> list[dict]:
 			so.customer_name,
 			{city_field} AS city,
 			{state_field} AS state,
+			{zone_expression} AS sales_zone,
 			soi.qty,
 			soi.uom,
 			soi.item_name AS product,
@@ -151,6 +153,7 @@ def get_data(filters: dict) -> list[dict]:
 			{payment_terms_expression} AS payment_terms,
 			{optional_fields["branch_manager"]} AS branch_manager,
 			{warehouse_field} AS supply_from,
+			wh.city AS plant_village,
 			{optional_fields["dispatch_qty"]} AS dispatch_qty,
 			{validity_expression} AS supply_validity,
 			{optional_fields["dispatch_schedule"]} AS dispatch_schedule
@@ -161,6 +164,7 @@ def get_data(filters: dict) -> list[dict]:
 			ON quotation_item.name = soi.quotation_item
 		LEFT JOIN `tabQuotation` quotation
 			ON quotation.name = quotation_item.parent AND quotation.docstatus < 2
+		LEFT JOIN `tabWarehouse` wh ON wh.name = {warehouse_field}
 		WHERE {" AND ".join(conditions)}
 		ORDER BY so.transaction_date, so.name, soi.idx
 	"""

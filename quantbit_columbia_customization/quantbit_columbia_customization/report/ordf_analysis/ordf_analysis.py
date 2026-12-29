@@ -188,8 +188,11 @@ def get_columns(filters):
 				"label": _("Item Name"),
 				"fieldname": "item_name",
 				"fieldtype": "Data",
-				"width": 160,
+				"width": 200,
 			},
 		)
+
+	for column in columns:
+		column["width"] = (column.get("width") or 100) + 40
 
 	return columns

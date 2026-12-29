@@ -7,11 +7,13 @@ frappe.query_reports["Dispatch Planning Sheet"] = {
 			fieldname: "from_date",
 			label: __("From Date"),
 			fieldtype: "Date",
+			default: frappe.datetime.get_today(),
 		},
 		{
 			fieldname: "to_date",
 			label: __("To Date"),
 			fieldtype: "Date",
+			default: frappe.datetime.get_today(),
 		},
 		{
 			fieldname: "sales_zone",
@@ -33,7 +35,7 @@ frappe.query_reports["Dispatch Planning Sheet"] = {
 		},
 		{
 			fieldname: "supply_from",
-			label: __("Supply From (Source Warehouse)"),
+			label: __("Plant"),
 			fieldtype: "Link",
 			options: "Warehouse",
 		},
