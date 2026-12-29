@@ -10,21 +10,12 @@
 		color: #111;
 	}
 
-	.dispatch-sheet h2 {
-		margin: 0 0 8px;
-		text-align: center;
-		font-size: 14pt;
-	}
-
-	.dispatch-sheet .filter-summary {
-		margin-bottom: 8px;
-		font-size: 8pt;
-	}
-
 	.dispatch-sheet table {
 		width: 100%;
 		table-layout: fixed;
 		border-collapse: collapse;
+		margin-bottom: 12px;
+		page-break-inside: avoid;
 	}
 
 	.dispatch-sheet th,
@@ -41,61 +32,117 @@
 		background: #eee;
 	}
 
-	.dispatch-sheet thead {
-		display: table-header-group;
+	.dispatch-sheet .sheet-title,
+	.dispatch-sheet .village-heading {
+		font-size: 11pt;
+		background: #fff;
+	}
+
+	.dispatch-sheet .sheet-title {
+		text-align: center;
+		text-transform: uppercase;
+	}
+
+	.dispatch-sheet .village-heading {
+		font-weight: normal;
 	}
 
 	.dispatch-sheet tr {
 		page-break-inside: avoid;
 	}
+
+	.dispatch-sheet .dispatch-total-value {
+		font-weight: bold;
+		background: #f5f5f5;
+	}
 </style>
 
 <div class="dispatch-sheet">
-	<h2>{%= __("Dispatch Planning Sheet") %}</h2>
+	{% var printColumns = report.columns.filter(function(column) { return column.fieldname !== "sales_zone"; }); %}
+	{% var groups = []; %}
+	{% var groupLookup = {}; %}
+	{% for (var i = 0; i < data.length; i++) { %}
+		{% var row = data[i]; %}
+		{% var groupKey = JSON.stringify([row.sales_zone || "", row.city || ""]); %}
+		{% if (!groupLookup[groupKey]) { %}
+			{% groupLookup[groupKey] = { sales_zone: row.sales_zone, city: row.city, rows: [] }; %}
+			{% groups.push(groupLookup[groupKey]); %}
+		{% } %}
+		{% groupLookup[groupKey].rows.push(row); %}
+	{% } %}
+	{% var rawDate = String(filters.to_date || frappe.datetime.get_today()); %}
+	{% var dateParts = rawDate.split("-"); %}
+	{% var asOnDate = dateParts.length === 3 ? dateParts[2] + "." + dateParts[1] + "." + dateParts[0] : rawDate; %}
+	{% var titleColumnSpan = Math.max(1, printColumns.length - 4); %}
+	{% var villageColumnSpan = printColumns.length - titleColumnSpan; %}
 
-	<div class="filter-summary">
-		{% if (filters.from_date) { %}
-			<strong>{%= __("From Date") %}:</strong> {%= frappe.utils.escape_html(String(filters.from_date)) %}
-		{% } %}
-		{% if (filters.to_date) { %}
-			<strong>{%= __("To Date") %}:</strong> {%= frappe.utils.escape_html(String(filters.to_date)) %}
-		{% } %}
-		{% if (filters.sales_zone) { %}
-			<strong>{%= __("Sales Zone") %}:</strong> {%= frappe.utils.escape_html(String(filters.sales_zone)) %}
-		{% } %}
-		{% if (filters.party) { %}
-			<strong>{%= __("Party (Customer)") %}:</strong> {%= frappe.utils.escape_html(String(filters.party)) %}
-		{% } %}
-		{% if (filters.location) { %}
-			<strong>{%= __("Location") %}:</strong> {%= frappe.utils.escape_html(String(filters.location)) %}
-		{% } %}
-		{% if (filters.supply_from) { %}
-			<strong>{%= __("Supply From") %}:</strong> {%= frappe.utils.escape_html(String(filters.supply_from)) %}
-		{% } %}
-	</div>
-
-	<table>
-		<thead>
-			<tr>
-				{% for (var j = 0; j < report.columns.length; j++) { %}
-					<th>{%= frappe.utils.escape_html(String(report.columns[j].label || "")) %}</th>
-				{% } %}
-			</tr>
-		</thead>
-		<tbody>
-			{% for (var i = 0; i < data.length; i++) { %}
+	{% if (groups.length === 0) { %}
+		<table>
+			<tbody>
 				<tr>
-					{% for (var j = 0; j < report.columns.length; j++) { %}
-						{% var value = data[i][report.columns[j].fieldname]; %}
-						<td>{%= frappe.utils.escape_html(value == null ? "" : String(value)) %}</td>
+					<td>{%= __("No records found") %}</td>
+				</tr>
+			</tbody>
+		</table>
+	{% } %}
+	{% for (var g = 0; g < groups.length; g++) { %}
+		{% var group = groups[g]; %}
+		<table>
+			<thead>
+				<tr>
+					<th class="sheet-title" colspan="{%= titleColumnSpan %}">
+						{%= frappe.utils.escape_html(String(group.sales_zone || "")) %}
+						{%= frappe.utils.escape_html(__("Dispatch Planning Sheet").toUpperCase()) %}
+						{%= frappe.utils.escape_html(__("AS ON")) %}
+						{%= frappe.utils.escape_html(asOnDate) %}
+					</th>
+					<th class="village-heading" colspan="{%= villageColumnSpan %}">
+						{%= frappe.utils.escape_html(String(group.city || "")) %}
+					</th>
+				</tr>
+				<tr>
+					{% for (var j = 0; j < printColumns.length; j++) { %}
+						<th>{%= frappe.utils.escape_html(String(printColumns[j].label || "")) %}</th>
 					{% } %}
 				</tr>
-			{% } %}
-			{% if (data.length === 0) { %}
-				<tr>
-					<td colspan="{%= report.columns.length %}">{%= __("No records found") %}</td>
-				</tr>
-			{% } %}
-		</tbody>
-	</table>
+			</thead>
+			<tbody>
+				{% for (var i = 0; i < group.rows.length; i++) { %}
+					<tr>
+						{% for (var j = 0; j < printColumns.length; j++) { %}
+							{% var value = group.rows[i][printColumns[j].fieldname]; %}
+							<td>{%= frappe.utils.escape_html(value == null ? "" : String(value)) %}</td>
+						{% } %}
+					</tr>
+				{% } %}
+			</tbody>
+			<tfoot>
+				{% var dispatchTotal = 0; %}
+				{% var dispatchUnits = []; %}
+				{% for (var i = 0; i < group.rows.length; i++) { %}
+					{% var dispatchValue = parseFloat(group.rows[i].dispatch_qty); %}
+					{% if (!isNaN(dispatchValue)) { dispatchTotal += dispatchValue; } %}
+					{% var dispatchUnit = group.rows[i].uom; %}
+					{% if (dispatchUnit && dispatchUnits.indexOf(dispatchUnit) === -1) { dispatchUnits.push(dispatchUnit); } %}
+				{% } %}
+				{% var dispatchColumnIndex = -1; %}
+				{% for (var j = 0; j < printColumns.length; j++) { %}
+					{% if (printColumns[j].fieldname === "dispatch_qty") { dispatchColumnIndex = j; } %}
+				{% } %}
+				{% if (dispatchColumnIndex >= 0) { %}
+					<tr>
+						{% if (dispatchColumnIndex > 0) { %}
+							<td colspan="{%= dispatchColumnIndex %}"></td>
+						{% } %}
+						<td class="dispatch-total-value">
+							{%= frappe.utils.escape_html("Total: " + dispatchTotal.toFixed(1) + " (" + (dispatchUnits.join(" / ") || "unit") + ")") %}
+						</td>
+						{% if (dispatchColumnIndex + 1 < printColumns.length) { %}
+							<td colspan="{%= printColumns.length - dispatchColumnIndex - 1 %}"></td>
+						{% } %}
+					</tr>
+				{% } %}
+			</tfoot>
+		</table>
+	{% } %}
 </div>
