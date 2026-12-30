@@ -1,0 +1,203 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "creation": "2026-12-30 12:07:12.845200",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "transporter_details_section",
+  "transporter_details_column",
+  "booking_type",
+  "vehicle_type",
+  "vehicle",
+  "current_status",
+  "departure_time",
+  "column_break_cwhi",
+  "supplier",
+  "transporter_name",
+  "lr_no",
+  "lr_date",
+  "ho_clearance_date_time",
+  "column_break_vuvu",
+  "driver",
+  "driver_name",
+  "driver_address",
+  "tanker_report_date_time",
+  "customer_details_section",
+  "customer_details",
+  "naming_series",
+  "section_break_mlef",
+  "column_break_zdua",
+  "column_break_dtpv",
+  "total"
+ ],
+ "fields": [
+  {
+   "fieldname": "transporter_details_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "booking_type",
+   "fieldtype": "Select",
+   "label": "Booking Type",
+   "options": "Our\nParty"
+  },
+  {
+   "fieldname": "vehicle_type",
+   "fieldtype": "Link",
+   "label": "Vehicle Type",
+   "options": "Vehicle Type"
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Transporter",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "driver",
+   "fieldtype": "Link",
+   "label": "Driver",
+   "options": "Driver"
+  },
+  {
+   "fetch_from": "driver.address",
+   "fieldname": "driver_address",
+   "fieldtype": "Link",
+   "label": "Driver Address",
+   "options": "Driver"
+  },
+  {
+   "fetch_from": "driver.full_name",
+   "fieldname": "driver_name",
+   "fieldtype": "Link",
+   "label": "Driver Name",
+   "options": "Driver"
+  },
+  {
+   "fetch_from": "supplier.supplier_name",
+   "fieldname": "transporter_name",
+   "fieldtype": "Link",
+   "label": "Transporter Name",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "vehicle",
+   "fieldtype": "Link",
+   "label": "Vehicle",
+   "options": "Vehicle"
+  },
+  {
+   "fieldname": "lr_no",
+   "fieldtype": "Data",
+   "label": "LR No."
+  },
+  {
+   "fieldname": "lr_date",
+   "fieldtype": "Date",
+   "label": "LR Date"
+  },
+  {
+   "fieldname": "departure_time",
+   "fieldtype": "Datetime",
+   "label": "Departure Time"
+  },
+  {
+   "fieldname": "ho_clearance_date_time",
+   "fieldtype": "Datetime",
+   "label": "HO Clearance Date Time"
+  },
+  {
+   "fieldname": "tanker_report_date_time",
+   "fieldtype": "Datetime",
+   "label": "Tanker Report Date Time"
+  },
+  {
+   "fieldname": "column_break_cwhi",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_vuvu",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "transporter_details_section",
+   "fieldtype": "Section Break",
+   "label": "Transporter Details"
+  },
+  {
+   "fieldname": "customer_details_section",
+   "fieldtype": "Section Break",
+   "label": "Customer Details "
+  },
+  {
+   "fieldname": "customer_details",
+   "fieldtype": "Table",
+   "label": "Customer Details",
+   "options": "Customer Details"
+  },
+  {
+   "fieldname": "current_status",
+   "fieldtype": "Select",
+   "label": "Current Status",
+   "options": "Reported\nUnder Loading\nDispatched"
+  },
+  {
+   "fieldname": "total",
+   "fieldtype": "Currency",
+   "label": "Total Quantity",
+   "read_only": 1
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Naming Series",
+   "options": "DDR-.####",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_mlef",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_zdua",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_dtpv",
+   "fieldtype": "Column Break"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-30 15:04:36.145183",
+ "modified_by": "Administrator",
+ "module": "Quantbit Columbia Customization",
+ "name": "Daily Dispatch Register",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
