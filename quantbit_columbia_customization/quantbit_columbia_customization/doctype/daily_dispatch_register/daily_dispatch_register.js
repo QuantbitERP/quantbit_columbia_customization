@@ -10,6 +10,17 @@ function update_total_quantity(frm) {
 }
 
 frappe.ui.form.on("Daily Dispatch Register", {
+	setup(frm) {
+		frm.set_query("packaging_specification", (doc) => {
+			return {
+				filters: [["Packaging Specification", "vehicle_type", "=", doc.vehicle_type || ""]],
+			};
+		});
+	},
+	vehicle_type(frm) {
+		frm.set_value("packaging_specification", "");
+		frm.refresh_field("packaging_specification");
+	},
 	refresh(frm) {
 		update_total_quantity(frm);
 	},

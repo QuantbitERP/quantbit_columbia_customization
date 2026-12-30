@@ -31,18 +31,16 @@
   {
    "fetch_from": "item_code.item_name",
    "fieldname": "item_name",
-   "fieldtype": "Link",
+   "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Item Name",
-   "options": "Item"
+   "label": "Item Name"
   },
   {
    "fetch_from": "item_code.stock_uom",
    "fieldname": "uom",
-   "fieldtype": "Link",
+   "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "UOM",
-   "options": "UOM"
+   "label": "UOM"
   },
   {
    "fieldname": "party",
@@ -54,10 +52,9 @@
   {
    "fetch_from": "party.customer_name",
    "fieldname": "party_name",
-   "fieldtype": "Link",
+   "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Party Name",
-   "options": "Customer",
    "read_only": 1
   },
   {
@@ -73,7 +70,7 @@
  "istable": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-30 15:32:42.444532",
+ "modified": "2026-12-30 16:39:01.252578",
  "modified_by": "Administrator",
  "module": "Quantbit Columbia Customization",
  "name": "Customer Details",
