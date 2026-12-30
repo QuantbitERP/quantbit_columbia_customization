@@ -1,0 +1,116 @@
+<style>
+	@page {
+		size: A3 landscape;
+		margin: 8mm;
+	}
+
+	.daily-dispatch-print {
+		font-family: Arial, sans-serif;
+		font-size: 8pt;
+		color: #111;
+	}
+
+	.daily-dispatch-print table {
+		width: 100%;
+		table-layout: fixed;
+		border-collapse: collapse;
+	}
+
+	.daily-dispatch-print th,
+	.daily-dispatch-print td {
+		border: 1px solid #555;
+		padding: 4px 3px;
+		vertical-align: middle;
+		overflow-wrap: anywhere;
+	}
+
+	.daily-dispatch-print th {
+		text-align: center;
+		font-weight: bold;
+		background: #eee;
+	}
+
+	.daily-dispatch-print .report-heading {
+		text-align: center;
+		font-size: 11pt;
+		background: #fff;
+	}
+
+	.daily-dispatch-print .report-date {
+		text-align: center;
+		font-weight: bold;
+		background: transparent;
+		white-space: nowrap;
+	}
+
+	.daily-dispatch-print thead {
+		display: table-header-group;
+	}
+
+	.daily-dispatch-print tr {
+		page-break-inside: avoid;
+	}
+</style>
+
+<div class="daily-dispatch-print">
+	{% var destinations = []; %}
+	{% for (var i = 0; i < data.length; i++) { %}
+		{% var destination = String(data[i].destination || "").trim(); %}
+		{% if (destination && destinations.indexOf(destination) === -1) { destinations.push(destination); } %}
+	{% } %}
+	{% var location = destinations.join(", "); %}
+	{% var today = frappe.datetime.str_to_user(frappe.datetime.get_today()); %}
+
+	<table>
+		<thead>
+			<tr>
+				<th class="report-heading" colspan="8">
+					{%= frappe.utils.escape_html(__("COLUMBIA PETRO CHEM PVT. LTD.").toUpperCase()) %}
+					{% if (location) { %}
+						, {%= frappe.utils.escape_html(location.toUpperCase()) %}
+					{% } %}
+				</th>
+				<th class="report-date" colspan="3">
+					{%= frappe.utils.escape_html(__("DATE")) %} :
+					{%= frappe.utils.escape_html(today) %}
+				</th>
+			</tr>
+			<tr>
+				<th>{%= __("Party Name") %}</th>
+				<th>{%= __("Destination") %}</th>
+				<th>{%= __("Products") %}</th>
+				<th>{%= __("Qty") %}</th>
+				<th>{%= __("Tanker No") %}</th>
+				<th>{%= __("Transporter") %}</th>
+				<th>{%= __("HO Clearance Time & Date") %}</th>
+				<th>{%= __("Tanker Report Time & Date") %}</th>
+				<th>{%= __("Tanker Capacity") %}</th>
+				<th>{%= __("Current Status") %}</th>
+				<th>{%= __("Type") %}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% if (!data.length) { %}
+				<tr>
+					<td colspan="11" style="text-align: center;">{%= __("No records found") %}</td>
+				</tr>
+			{% } %}
+			{% for (var i = 0; i < data.length; i++) { %}
+				{% var row = data[i]; %}
+				<tr>
+					<td>{%= frappe.utils.escape_html(String(row.party_name || "")) %}</td>
+					<td>{%= frappe.utils.escape_html(String(row.destination || "")) %}</td>
+					<td>{%= frappe.utils.escape_html(String(row.product || "")) %}</td>
+					<td>{%= frappe.utils.escape_html(String(row.qty || "")) %}</td>
+					<td>{%= frappe.utils.escape_html(String(row.vehicle || "")) %}</td>
+					<td>{%= frappe.utils.escape_html(String(row.transporter || "")) %}</td>
+					<td>{%= frappe.utils.escape_html(String(row.ho_clearance_date_time || "")) %}</td>
+					<td>{%= frappe.utils.escape_html(String(row.tanker_report_date_time || "")) %}</td>
+					<td>{%= frappe.utils.escape_html(String(row.vehicle_type || "")) %}</td>
+					<td>{%= frappe.utils.escape_html(String(row.current_status || "")) %}</td>
+					<td>{%= frappe.utils.escape_html(String(row.booking_type || "")) %}</td>
+				</tr>
+			{% } %}
+		</tbody>
+	</table>
+</div>
