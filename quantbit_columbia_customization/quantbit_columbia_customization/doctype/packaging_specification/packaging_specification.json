@@ -2,14 +2,13 @@
  "actions": [],
  "allow_bulk_edit": 1,
  "allow_rename": 1,
- "autoname": "naming_series:",
+ "autoname": "field:packaging_specification",
  "creation": "2026-12-30 12:12:28.343162",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "vehicle_type",
-  "packaging_specification",
-  "naming_series"
+  "packaging_specification"
  ],
  "fields": [
   {
@@ -21,27 +20,19 @@
   {
    "fieldname": "packaging_specification",
    "fieldtype": "Data",
-   "label": "Packaging Specification"
-  },
-  {
-   "default": "PS-.####",
-   "fieldname": "naming_series",
-   "fieldtype": "Select",
-   "hidden": 1,
-   "label": "Naming Series",
-   "options": "PS-.####",
-   "read_only": 1
+   "label": "Packaging Specification",
+   "unique": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-30 14:04:54.682262",
+ "modified": "2026-12-30 17:11:26.744700",
  "modified_by": "Administrator",
  "module": "Quantbit Columbia Customization",
  "name": "Packaging Specification",
- "naming_rule": "By \"Naming Series\" field",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {

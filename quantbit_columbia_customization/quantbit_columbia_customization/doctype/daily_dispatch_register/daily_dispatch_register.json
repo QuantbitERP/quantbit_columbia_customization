@@ -12,8 +12,8 @@
   "booking_type",
   "vehicle_type",
   "vehicle",
+  "packaging_specification",
   "current_status",
-  "departure_time",
   "column_break_cwhi",
   "supplier",
   "transporter_name",
@@ -23,7 +23,8 @@
   "column_break_vuvu",
   "driver",
   "driver_name",
-  "driver_address",
+  "data_address",
+  "departure_time",
   "tanker_report_date_time",
   "customer_details_section",
   "customer_details",
@@ -63,18 +64,10 @@
    "options": "Driver"
   },
   {
-   "fetch_from": "driver.address",
-   "fieldname": "driver_address",
-   "fieldtype": "Link",
-   "label": "Driver Address",
-   "options": "Driver"
-  },
-  {
    "fetch_from": "driver.full_name",
    "fieldname": "driver_name",
-   "fieldtype": "Link",
-   "label": "Driver Name",
-   "options": "Driver"
+   "fieldtype": "Data",
+   "label": "Driver Name"
   },
   {
    "fetch_from": "supplier.supplier_name",
@@ -169,13 +162,25 @@
   {
    "fieldname": "column_break_dtpv",
    "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "driver.address",
+   "fieldname": "data_address",
+   "fieldtype": "Data",
+   "label": "Data Address"
+  },
+  {
+   "fieldname": "packaging_specification",
+   "fieldtype": "Link",
+   "label": "Packaging Specification",
+   "options": "Packaging Specification"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-30 15:04:36.145183",
+ "modified": "2026-12-30 17:07:21.476395",
  "modified_by": "Administrator",
  "module": "Quantbit Columbia Customization",
  "name": "Daily Dispatch Register",
