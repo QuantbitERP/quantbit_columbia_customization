@@ -6,8 +6,12 @@
 
 	.dispatch-sheet {
 		font-family: Arial, sans-serif;
-		font-size: 7pt;
-		color: #111;
+		font-size: 9pt;
+		color: #000 !important;
+	}
+
+	.dispatch-sheet * {
+		color: #000 !important;
 	}
 
 	.dispatch-sheet table {
@@ -21,7 +25,7 @@
 	.dispatch-sheet th,
 	.dispatch-sheet td {
 		border: 1px solid #555;
-		padding: 3px 2px;
+		padding: 4px 3px;
 		vertical-align: middle;
 		overflow-wrap: anywhere;
 	}
@@ -34,7 +38,7 @@
 
 	.dispatch-sheet .sheet-title,
 	.dispatch-sheet .village-heading {
-		font-size: 11pt;
+		font-size: 13pt;
 		background: #fff;
 	}
 
@@ -44,6 +48,7 @@
 	}
 
 	.dispatch-sheet .village-heading {
+		font-size: 11pt;
 		font-weight: normal;
 	}
 
@@ -61,6 +66,10 @@
 	{% var printColumns = report.columns.filter(function(column) { return column.fieldname !== "sales_zone"; }); %}
 	{% var groups = []; %}
 	{% var groupLookup = {}; %}
+	{% var formatPrintDate = function(value) { %}
+		{% var dateMatch = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})/); %}
+		{% return dateMatch ? dateMatch[3] + "-" + dateMatch[2] + "-" + dateMatch[1] : String(value || ""); %}
+	{% }; %}
 	{% for (var i = 0; i < data.length; i++) { %}
 		{% var row = data[i]; %}
 		{% var groupKey = JSON.stringify([row.sales_zone || "", row.city || ""]); %}
@@ -70,14 +79,33 @@
 		{% } %}
 		{% groupLookup[groupKey].rows.push(row); %}
 	{% } %}
-	{% var rawDate = String(filters.to_date || frappe.datetime.get_today()); %}
-	{% var dateParts = rawDate.split("-"); %}
-	{% var asOnDate = dateParts.length === 3 ? dateParts[2] + "." + dateParts[1] + "." + dateParts[0] : rawDate; %}
+	{% var fromDate = String(filters.from_date || frappe.datetime.get_today()); %}
+	{% var toDate = String(filters.to_date || frappe.datetime.get_today()); %}
+	{% var dateHeading = fromDate === toDate
+		? __("AS ON") + " " + formatPrintDate(toDate)
+		: __("FROM") + " " + formatPrintDate(fromDate) + " " + __("TO") + " " + formatPrintDate(toDate); %}
+	{% var columnWeights = []; %}
+	{% var totalColumnWeight = 0; %}
+	{% for (var j = 0; j < printColumns.length; j++) { %}
+		{% var maxContentLength = String(printColumns[j].label || "").length; %}
+		{% for (var i = 0; i < data.length; i++) { %}
+			{% var cellValue = data[i][printColumns[j].fieldname]; %}
+			{% if (cellValue != null) { maxContentLength = Math.max(maxContentLength, String(cellValue).length); } %}
+		{% } %}
+		{% var columnWeight = Math.max(7, Math.min(24, maxContentLength)); %}
+		{% columnWeights.push(columnWeight); %}
+		{% totalColumnWeight += columnWeight; %}
+	{% } %}
 	{% var titleColumnSpan = Math.max(1, printColumns.length - 4); %}
 	{% var villageColumnSpan = printColumns.length - titleColumnSpan; %}
 
 	{% if (groups.length === 0) { %}
 		<table>
+			<colgroup>
+				{% for (var j = 0; j < printColumns.length; j++) { %}
+					<col style="width: {%= (columnWeights[j] / totalColumnWeight * 100).toFixed(2) %}%">
+				{% } %}
+			</colgroup>
 			<tbody>
 				<tr>
 					<td>{%= __("No records found") %}</td>
@@ -88,13 +116,17 @@
 	{% for (var g = 0; g < groups.length; g++) { %}
 		{% var group = groups[g]; %}
 		<table>
+			<colgroup>
+				{% for (var j = 0; j < printColumns.length; j++) { %}
+					<col style="width: {%= (columnWeights[j] / totalColumnWeight * 100).toFixed(2) %}%">
+				{% } %}
+			</colgroup>
 			<thead>
 				<tr>
 					<th class="sheet-title" colspan="{%= titleColumnSpan %}">
 						{%= frappe.utils.escape_html(String(group.sales_zone || "")) %}
 						{%= frappe.utils.escape_html(__("Dispatch Planning Sheet").toUpperCase()) %}
-						{%= frappe.utils.escape_html(__("AS ON")) %}
-						{%= frappe.utils.escape_html(asOnDate) %}
+						{%= frappe.utils.escape_html(dateHeading) %}
 					</th>
 					<th class="village-heading" colspan="{%= villageColumnSpan %}">
 						{%= frappe.utils.escape_html(String(group.city || "")) %}
@@ -111,7 +143,8 @@
 					<tr>
 						{% for (var j = 0; j < printColumns.length; j++) { %}
 							{% var value = group.rows[i][printColumns[j].fieldname]; %}
-							<td>{%= frappe.utils.escape_html(value == null ? "" : String(value)) %}</td>
+							{% var displayValue = printColumns[j].fieldtype === "Date" ? formatPrintDate(value) : (value == null ? "" : String(value)); %}
+							<td>{%= frappe.utils.escape_html(displayValue) %}</td>
 						{% } %}
 					</tr>
 				{% } %}
