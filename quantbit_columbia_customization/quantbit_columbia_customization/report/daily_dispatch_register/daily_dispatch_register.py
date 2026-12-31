@@ -14,9 +14,10 @@ def get_columns() -> list[dict]:
 	return [
 		{"label": _("Party Name"), "fieldname": "party_name", "fieldtype": "Data", "width": 200},
 		{"label": _("Destination"), "fieldname": "destination", "fieldtype": "Data", "width": 130},
+		{"label": _("Plant"), "fieldname": "plant", "fieldtype": "Data", "width": 130},
 		{"label": _("Products"), "fieldname": "product", "fieldtype": "Data", "width": 120},
 		{"label": _("Qty"), "fieldname": "qty", "fieldtype": "Data", "width": 110},
-		{"label": _("Tanker No"), "fieldname": "vehicle", "fieldtype": "Data", "width": 140},
+		{"label": _("Tanker No"), "fieldname": "tanker_no", "fieldtype": "Data", "width": 140},
 		{"label": _("Transporter"), "fieldname": "transporter", "fieldtype": "Data", "width": 180},
 		{
 			"label": _("HO Clearance Time & Date"),
@@ -32,7 +33,7 @@ def get_columns() -> list[dict]:
 		},
 		{
 			"label": _("Tanker Capacity"),
-			"fieldname": "vehicle_type",
+			"fieldname": "tanker_capacity",
 			"fieldtype": "Data",
 			"width": 120,
 		},
@@ -79,7 +80,8 @@ def get_data(filters: dict) -> list[dict]:
 		fields=[
 			"name",
 			"vehicle",
-			"vehicle_type",
+			"plant",
+			"total",
 			"transporter_name",
 			"supplier",
 			"ho_clearance_date_time",
@@ -93,6 +95,15 @@ def get_data(filters: dict) -> list[dict]:
 		return []
 
 	registers_by_name = {register.name: register for register in registers}
+	vehicle_names = list({register.vehicle for register in registers if register.vehicle})
+	vehicle_numbers = {
+		vehicle.name: vehicle.license_plate
+		for vehicle in frappe.get_all(
+			"Vehicle",
+			filters={"name": ["in", vehicle_names]},
+			fields=["name", "license_plate"],
+		)
+	} if vehicle_names else {}
 	detail_filters = {
 		"parent": ["in", list(registers_by_name)],
 		"parenttype": "Daily Dispatch Register",
@@ -137,17 +148,26 @@ def get_data(filters: dict) -> list[dict]:
 				if detail
 				else ""
 			)
+			total_quantity = (
+				f"{frappe.format_value(frappe.utils.flt(register.total), {'fieldtype': 'Float'})} {detail.uom or ''}".strip()
+				if detail
+				else ""
+			)
 			rows.append(
 				{
+					"register_name": register.name,
+					"party": detail.party if detail else "",
 					"party_name": detail.party_name if detail else "",
 					"destination": detail.destination if detail else "",
+					"plant": register.plant,
 					"product": detail.item_name if detail else "",
 					"qty": qty,
-					"vehicle": register.vehicle,
+					"tanker_no": vehicle_numbers.get(register.vehicle, register.vehicle),
 					"transporter": register.transporter_name or register.supplier,
 					"ho_clearance_date_time": register.ho_clearance_date_time,
 					"tanker_report_date_time": register.tanker_report_date_time,
-					"vehicle_type": register.vehicle_type,
+					"tanker_capacity": qty,
+					"total_quantity": total_quantity,
 					"current_status": register.current_status,
 					"booking_type": register.booking_type,
 				}

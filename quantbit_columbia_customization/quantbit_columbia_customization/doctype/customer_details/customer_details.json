@@ -11,6 +11,7 @@
   "party_name",
   "item_code",
   "item_name",
+  "column_break_oqvu",
   "quantity",
   "uom",
   "destination"
@@ -63,6 +64,10 @@
    "in_list_view": 1,
    "label": "Item Code",
    "options": "Item"
+  },
+  {
+   "fieldname": "column_break_oqvu",
+   "fieldtype": "Column Break"
   }
  ],
  "grid_page_length": 50,
@@ -70,7 +75,7 @@
  "istable": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-30 16:39:01.252578",
+ "modified": "2026-12-31 09:28:45.983404",
  "modified_by": "Administrator",
  "module": "Quantbit Columbia Customization",
  "name": "Customer Details",

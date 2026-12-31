@@ -53,22 +53,37 @@
 </style>
 
 <div class="daily-dispatch-print">
-	{% var destinations = []; %}
-	{% for (var i = 0; i < data.length; i++) { %}
-		{% var destination = String(data[i].destination || "").trim(); %}
-		{% if (destination && destinations.indexOf(destination) === -1) { destinations.push(destination); } %}
-	{% } %}
-	{% var location = destinations.join(", "); %}
 	{% var today = frappe.datetime.str_to_user(frappe.datetime.get_today()); %}
+	{% var printGroups = []; %}
+	{% for (var i = 0; i < data.length; i++) { %}
+		{% var row = data[i]; %}
+		{% var groupKey = JSON.stringify([
+			row.register_name,
+			row.destination,
+			row.plant,
+			row.product,
+			row.tanker_no,
+			row.transporter,
+			row.ho_clearance_date_time,
+			row.tanker_report_date_time,
+			row.current_status,
+			row.booking_type
+		]); %}
+		{% var partyName = String(row.party || row.party_name || ""); %}
+		{% var lastGroup = printGroups[printGroups.length - 1]; %}
+		{% if (lastGroup && lastGroup.key === groupKey && lastGroup.parties.indexOf(partyName) === -1) { %}
+			{% lastGroup.rows.push(row); %}
+			{% lastGroup.parties.push(partyName); %}
+		{% } else { %}
+			{% printGroups.push({ key: groupKey, parties: [partyName], rows: [row] }); %}
+		{% } %}
+	{% } %}
 
 	<table>
 		<thead>
 			<tr>
-				<th class="report-heading" colspan="8">
+				<th class="report-heading" colspan="9">
 					{%= frappe.utils.escape_html(__("COLUMBIA PETRO CHEM PVT. LTD.").toUpperCase()) %}
-					{% if (location) { %}
-						, {%= frappe.utils.escape_html(location.toUpperCase()) %}
-					{% } %}
 				</th>
 				<th class="report-date" colspan="3">
 					{%= frappe.utils.escape_html(__("DATE")) %} :
@@ -78,6 +93,7 @@
 			<tr>
 				<th>{%= __("Party Name") %}</th>
 				<th>{%= __("Destination") %}</th>
+				<th>{%= __("Plant") %}</th>
 				<th>{%= __("Products") %}</th>
 				<th>{%= __("Qty") %}</th>
 				<th>{%= __("Tanker No") %}</th>
@@ -92,24 +108,33 @@
 		<tbody>
 			{% if (!data.length) { %}
 				<tr>
-					<td colspan="11" style="text-align: center;">{%= __("No records found") %}</td>
+					<td colspan="12" style="text-align: center;">{%= __("No records found") %}</td>
 				</tr>
 			{% } %}
-			{% for (var i = 0; i < data.length; i++) { %}
-				{% var row = data[i]; %}
-				<tr>
-					<td>{%= frappe.utils.escape_html(String(row.party_name || "")) %}</td>
-					<td>{%= frappe.utils.escape_html(String(row.destination || "")) %}</td>
-					<td>{%= frappe.utils.escape_html(String(row.product || "")) %}</td>
-					<td>{%= frappe.utils.escape_html(String(row.qty || "")) %}</td>
-					<td>{%= frappe.utils.escape_html(String(row.vehicle || "")) %}</td>
-					<td>{%= frappe.utils.escape_html(String(row.transporter || "")) %}</td>
-					<td>{%= frappe.utils.escape_html(String(row.ho_clearance_date_time || "")) %}</td>
-					<td>{%= frappe.utils.escape_html(String(row.tanker_report_date_time || "")) %}</td>
-					<td>{%= frappe.utils.escape_html(String(row.vehicle_type || "")) %}</td>
-					<td>{%= frappe.utils.escape_html(String(row.current_status || "")) %}</td>
-					<td>{%= frappe.utils.escape_html(String(row.booking_type || "")) %}</td>
-				</tr>
+			{% for (var i = 0; i < printGroups.length; i++) { %}
+				{% var group = printGroups[i]; %}
+				{% var rowspan = group.rows.length > 1 ? 'rowspan="' + group.rows.length + '"' : ""; %}
+				{% for (var j = 0; j < group.rows.length; j++) { %}
+					{% var row = group.rows[j]; %}
+					<tr>
+						<td>{%= frappe.utils.escape_html(String(row.party_name || "")) %}</td>
+						{% if (j === 0) { %}
+							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.destination || "")) %}</td>
+							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.plant || "")) %}</td>
+							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.product || "")) %}</td>
+						{% } %}
+						<td>{%= frappe.utils.escape_html(String(row.qty || "")) %}</td>
+						{% if (j === 0) { %}
+							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.tanker_no || "")) %}</td>
+							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.transporter || "")) %}</td>
+							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.ho_clearance_date_time || "")) %}</td>
+							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.tanker_report_date_time || "")) %}</td>
+							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(group.rows.length > 1 ? row.total_quantity : row.tanker_capacity || "")) %}</td>
+							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.current_status || "")) %}</td>
+							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.booking_type || "")) %}</td>
+						{% } %}
+					</tr>
+				{% } %}
 			{% } %}
 		</tbody>
 	</table>
