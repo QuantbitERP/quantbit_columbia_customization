@@ -33,6 +33,12 @@ frappe.query_reports["Daily Dispatch Register"] = {
 			fieldtype: "Link",
 			options: "Supplier",
 		},
+		{
+			fieldname: "plant",
+			label: __("Plant"),
+			fieldtype: "Link",
+			options: "Warehouse",
+		},
 	],
 	formatter: function (value, row, column, data, default_formatter) {
 		const statusColors = {

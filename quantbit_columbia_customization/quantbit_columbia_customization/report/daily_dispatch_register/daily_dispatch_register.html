@@ -16,6 +16,10 @@
 		border-collapse: collapse;
 	}
 
+	.daily-dispatch-print td {
+		text-align: center;
+	}
+
 	.daily-dispatch-print th,
 	.daily-dispatch-print td {
 		border: 1px solid #555;
@@ -62,6 +66,7 @@
 			row.destination,
 			row.plant,
 			row.product,
+			row.uom,
 			row.tanker_no,
 			row.transporter,
 			row.ho_clearance_date_time,
@@ -80,10 +85,27 @@
 	{% } %}
 
 	<table>
+		<colgroup>
+			<col style="width: 14%;">
+			<col style="width: 8%;">
+			<col style="width: 8%;">
+			<col style="width: 8%;">
+			<col style="width: 7%;">
+			<col style="width: 6%;">
+			<col style="width: 9%;">
+			<col style="width: 10%;">
+			<col style="width: 10%;">
+			<col style="width: 8%;">
+			<col style="width: 7%;">
+			<col style="width: 5%;">
+		</colgroup>
 		<thead>
 			<tr>
 				<th class="report-heading" colspan="9">
 					{%= frappe.utils.escape_html(__("COLUMBIA PETRO CHEM PVT. LTD.").toUpperCase()) %}
+					{% if (filters.plant) { %}
+						, {%= frappe.utils.escape_html(String(filters.plant)) %}
+					{% } %}
 				</th>
 				<th class="report-date" colspan="3">
 					{%= frappe.utils.escape_html(__("DATE")) %} :
@@ -114,6 +136,12 @@
 			{% for (var i = 0; i < printGroups.length; i++) { %}
 				{% var group = printGroups[i]; %}
 				{% var rowspan = group.rows.length > 1 ? 'rowspan="' + group.rows.length + '"' : ""; %}
+				{% var groupQuantity = 0; %}
+				{% for (var j = 0; j < group.rows.length; j++) { %}
+					{% groupQuantity += Number(group.rows[j].quantity_value || 0); %}
+				{% } %}
+				{% var capacity = frappe.format(groupQuantity, { fieldtype: "Float" }, { only_value: true }); %}
+				{% if (group.rows[0].uom) { capacity += " " + group.rows[0].uom; } %}
 				{% for (var j = 0; j < group.rows.length; j++) { %}
 					{% var row = group.rows[j]; %}
 					<tr>
@@ -129,7 +157,7 @@
 							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.transporter || "")) %}</td>
 							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.ho_clearance_date_time || "")) %}</td>
 							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.tanker_report_date_time || "")) %}</td>
-							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(group.rows.length > 1 ? row.total_quantity : row.tanker_capacity || "")) %}</td>
+							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(capacity || "")) %}</td>
 							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.current_status || "")) %}</td>
 							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.booking_type || "")) %}</td>
 						{% } %}

@@ -73,6 +73,8 @@ def get_data(filters: dict) -> list[dict]:
 		]
 	if filters.get("transporter"):
 		parent_filters["supplier"] = filters.transporter
+	if filters.get("plant"):
+		parent_filters["plant"] = filters.plant
 
 	registers = frappe.get_list(
 		"Daily Dispatch Register",
@@ -81,7 +83,6 @@ def get_data(filters: dict) -> list[dict]:
 			"name",
 			"vehicle",
 			"plant",
-			"total",
 			"transporter_name",
 			"supplier",
 			"ho_clearance_date_time",
@@ -148,11 +149,6 @@ def get_data(filters: dict) -> list[dict]:
 				if detail
 				else ""
 			)
-			total_quantity = (
-				f"{frappe.format_value(frappe.utils.flt(register.total), {'fieldtype': 'Float'})} {detail.uom or ''}".strip()
-				if detail
-				else ""
-			)
 			rows.append(
 				{
 					"register_name": register.name,
@@ -162,12 +158,13 @@ def get_data(filters: dict) -> list[dict]:
 					"plant": register.plant,
 					"product": detail.item_name if detail else "",
 					"qty": qty,
+					"quantity_value": quantity,
+					"uom": detail.uom if detail else "",
 					"tanker_no": vehicle_numbers.get(register.vehicle, register.vehicle),
 					"transporter": register.transporter_name or register.supplier,
 					"ho_clearance_date_time": register.ho_clearance_date_time,
 					"tanker_report_date_time": register.tanker_report_date_time,
 					"tanker_capacity": qty,
-					"total_quantity": total_quantity,
 					"current_status": register.current_status,
 					"booking_type": register.booking_type,
 				}
