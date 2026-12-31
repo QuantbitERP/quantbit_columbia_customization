@@ -86,9 +86,10 @@
 
 	<table>
 		<colgroup>
-			<col style="width: 14%;">
-			<col style="width: 8%;">
-			<col style="width: 8%;">
+			<col style="width: 4%;">
+			<col style="width: 13%;">
+			<col style="width: 7%;">
+			<col style="width: 7%;">
 			<col style="width: 8%;">
 			<col style="width: 7%;">
 			<col style="width: 6%;">
@@ -96,12 +97,12 @@
 			<col style="width: 10%;">
 			<col style="width: 10%;">
 			<col style="width: 8%;">
-			<col style="width: 7%;">
+			<col style="width: 6%;">
 			<col style="width: 5%;">
 		</colgroup>
 		<thead>
 			<tr>
-				<th class="report-heading" colspan="9">
+				<th class="report-heading" colspan="10">
 					{%= frappe.utils.escape_html(__("COLUMBIA PETRO CHEM PVT. LTD.").toUpperCase()) %}
 					{% if (filters.plant) { %}
 						, {%= frappe.utils.escape_html(String(filters.plant)) %}
@@ -113,6 +114,7 @@
 				</th>
 			</tr>
 			<tr>
+				<th>{%= __("Sr. No.") %}</th>
 				<th>{%= __("Party Name") %}</th>
 				<th>{%= __("Destination") %}</th>
 				<th>{%= __("Plant") %}</th>
@@ -130,7 +132,7 @@
 		<tbody>
 			{% if (!data.length) { %}
 				<tr>
-					<td colspan="12" style="text-align: center;">{%= __("No records found") %}</td>
+					<td colspan="13" style="text-align: center;">{%= __("No records found") %}</td>
 				</tr>
 			{% } %}
 			{% for (var i = 0; i < printGroups.length; i++) { %}
@@ -145,6 +147,9 @@
 				{% for (var j = 0; j < group.rows.length; j++) { %}
 					{% var row = group.rows[j]; %}
 					<tr>
+						{% if (j === 0) { %}
+							<td {%= rowspan %}>{%= i + 1 %}</td>
+						{% } %}
 						<td>{%= frappe.utils.escape_html(String(row.party_name || "")) %}</td>
 						{% if (j === 0) { %}
 							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.destination || "")) %}</td>
