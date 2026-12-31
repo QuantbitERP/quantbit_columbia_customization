@@ -13,6 +13,7 @@
   "vehicle_type",
   "vehicle",
   "packaging_specification",
+  "plant",
   "current_status",
   "column_break_cwhi",
   "supplier",
@@ -167,20 +168,26 @@
    "fetch_from": "driver.address",
    "fieldname": "data_address",
    "fieldtype": "Data",
-   "label": "Data Address"
+   "label": "Driver Address"
   },
   {
    "fieldname": "packaging_specification",
    "fieldtype": "Link",
    "label": "Packaging Specification",
    "options": "Packaging Specification"
+  },
+  {
+   "fieldname": "plant",
+   "fieldtype": "Link",
+   "label": "Plant",
+   "options": "Warehouse"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-30 17:07:21.476395",
+ "modified": "2026-12-31 09:49:43.362464",
  "modified_by": "Administrator",
  "module": "Quantbit Columbia Customization",
  "name": "Daily Dispatch Register",
