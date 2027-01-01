@@ -164,6 +164,7 @@ def get_data(filters: dict) -> list[dict]:
 					"destination": detail.destination if detail else "",
 					"plant": register.plant,
 					"plant_name": plants_by_name.get(register.plant, register.plant),
+					"item_code": detail.item_code if detail else "",
 					"product": detail.item_name if detail else "",
 					"qty": qty,
 					"quantity_value": quantity,
