@@ -6,7 +6,7 @@
 
 	.dispatch-sheet {
 		font-family: Arial, sans-serif;
-		font-size: 9pt;
+		font-size: 13pt;
 		color: #000 !important;
 	}
 
@@ -18,6 +18,7 @@
 		width: 100%;
 		table-layout: fixed;
 		border-collapse: collapse;
+		font-size: 8pt;
 		margin-bottom: 12px;
 		page-break-inside: avoid;
 	}
@@ -25,9 +26,18 @@
 	.dispatch-sheet th,
 	.dispatch-sheet td {
 		border: 1px solid #555;
-		padding: 4px 3px;
+		padding: 2px;
 		vertical-align: middle;
 		overflow-wrap: anywhere;
+	}
+
+	.dispatch-sheet td {
+		text-align: center;
+	}
+
+	.dispatch-sheet .nowrap-cell {
+		white-space: nowrap;
+		overflow-wrap: normal;
 	}
 
 	.dispatch-sheet th {
@@ -38,7 +48,7 @@
 
 	.dispatch-sheet .sheet-title,
 	.dispatch-sheet .village-heading {
-		font-size: 13pt;
+		font-size: 15pt;
 		background: #fff;
 	}
 
@@ -48,7 +58,7 @@
 	}
 
 	.dispatch-sheet .village-heading {
-		font-size: 11pt;
+		font-size: 13pt;
 		font-weight: normal;
 	}
 
@@ -92,7 +102,20 @@
 			{% var cellValue = data[i][printColumns[j].fieldname]; %}
 			{% if (cellValue != null) { maxContentLength = Math.max(maxContentLength, String(cellValue).length); } %}
 		{% } %}
-		{% var columnWeight = Math.max(7, Math.min(24, maxContentLength)); %}
+		{% var fieldname = printColumns[j].fieldname; %}
+		{% var columnMultiplier = {
+			location: 1.4,
+			po_no: 1.3,
+			date: 1.5,
+			po_date: 1.5,
+			supply_validity: 1.5,
+			qty: 1.3,
+			product: 1.3,
+			rate: 1.8,
+			freight: 1.8,
+			basic_freight: 1.2
+		}[fieldname] || 1; %}
+		{% var columnWeight = Math.max(7, Math.min(24, maxContentLength)) * columnMultiplier; %}
 		{% columnWeights.push(columnWeight); %}
 		{% totalColumnWeight += columnWeight; %}
 	{% } %}
@@ -144,7 +167,8 @@
 						{% for (var j = 0; j < printColumns.length; j++) { %}
 							{% var value = group.rows[i][printColumns[j].fieldname]; %}
 							{% var displayValue = printColumns[j].fieldtype === "Date" ? formatPrintDate(value) : (value == null ? "" : String(value)); %}
-							<td>{%= frappe.utils.escape_html(displayValue) %}</td>
+							{% var noWrap = ["date", "po_date", "supply_validity", "rate", "freight", "basic_freight"].indexOf(printColumns[j].fieldname) !== -1; %}
+							<td{% if (noWrap) { %} class="nowrap-cell"{% } %}>{%= frappe.utils.escape_html(displayValue) %}</td>
 						{% } %}
 					</tr>
 				{% } %}

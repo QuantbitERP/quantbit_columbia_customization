@@ -48,7 +48,7 @@ def get_columns() -> list[dict]:
 
 
 def get_data(filters: dict) -> list[dict]:
-	parent_filters = {"docstatus": ["<", 2]}
+	parent_filters = [["docstatus", "<", 2]]
 	if (
 		filters.get("from_date")
 		and filters.get("to_date")
@@ -57,24 +57,20 @@ def get_data(filters: dict) -> list[dict]:
 		frappe.throw(_("From Date cannot be after To Date."))
 
 	if filters.get("from_date") and filters.get("to_date"):
-		parent_filters["departure_time"] = [
-			"between",
-			[f"{filters.from_date} 00:00:00", f"{filters.to_date} 23:59:59"],
-		]
+		parent_filters.extend(
+			[
+				["posting_date", ">=", filters.from_date],
+				["posting_date", "<=", filters.to_date],
+			]
+		)
 	elif filters.get("from_date"):
-		parent_filters["departure_time"] = [
-			">=",
-			f"{filters.from_date} 00:00:00",
-		]
+		parent_filters.append(["posting_date", ">=", filters.from_date])
 	elif filters.get("to_date"):
-		parent_filters["departure_time"] = [
-			"<=",
-			f"{filters.to_date} 23:59:59",
-		]
+		parent_filters.append(["posting_date", "<=", filters.to_date])
 	if filters.get("transporter"):
-		parent_filters["supplier"] = filters.transporter
+		parent_filters.append(["supplier", "=", filters.transporter])
 	if filters.get("plant"):
-		parent_filters["plant"] = filters.plant
+		parent_filters.append(["plant", "=", filters.plant])
 
 	registers = frappe.get_list(
 		"Daily Dispatch Register",
@@ -96,6 +92,17 @@ def get_data(filters: dict) -> list[dict]:
 		return []
 
 	registers_by_name = {register.name: register for register in registers}
+	plant_names = {register.plant for register in registers if register.plant}
+	if filters.get("plant"):
+		plant_names.add(filters.plant)
+	plants_by_name = {
+		plant.name: plant.warehouse_name
+		for plant in frappe.get_all(
+			"Warehouse",
+			filters={"name": ["in", list(plant_names)]},
+			fields=["name", "warehouse_name"],
+		)
+	} if plant_names else {}
 	vehicle_names = list({register.vehicle for register in registers if register.vehicle})
 	vehicle_numbers = {
 		vehicle.name: vehicle.license_plate
@@ -156,6 +163,7 @@ def get_data(filters: dict) -> list[dict]:
 					"party_name": detail.party_name if detail else "",
 					"destination": detail.destination if detail else "",
 					"plant": register.plant,
+					"plant_name": plants_by_name.get(register.plant, register.plant),
 					"product": detail.item_name if detail else "",
 					"qty": qty,
 					"quantity_value": quantity,

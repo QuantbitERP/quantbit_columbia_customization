@@ -6,8 +6,12 @@
 
 	.daily-dispatch-print {
 		font-family: Arial, sans-serif;
-		font-size: 8pt;
-		color: #111;
+		font-size: 13pt;
+		color: #000;
+	}
+
+	.daily-dispatch-print * {
+		color: #000 !important;
 	}
 
 	.daily-dispatch-print table {
@@ -20,10 +24,18 @@
 		text-align: center;
 	}
 
+	.daily-dispatch-print .party-name {
+		text-align: left;
+	}
+
+	.daily-dispatch-print .current-status {
+		white-space: nowrap;
+	}
+
 	.daily-dispatch-print th,
 	.daily-dispatch-print td {
 		border: 1px solid #555;
-		padding: 4px 3px;
+		padding: 5px 4px;
 		vertical-align: middle;
 		overflow-wrap: anywhere;
 	}
@@ -36,7 +48,7 @@
 
 	.daily-dispatch-print .report-heading {
 		text-align: center;
-		font-size: 11pt;
+		font-size: 15pt;
 		background: #fff;
 	}
 
@@ -44,7 +56,6 @@
 		text-align: center;
 		font-weight: bold;
 		background: transparent;
-		white-space: nowrap;
 	}
 
 	.daily-dispatch-print thead {
@@ -57,7 +68,24 @@
 </style>
 
 <div class="daily-dispatch-print">
-	{% var today = frappe.datetime.str_to_user(frappe.datetime.get_today()); %}
+	{% var formatPrintDate = function(value, includeTime) { %}
+		{% var dateMatch = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::\d{2})?)?/); %}
+		{% if (!dateMatch) { return String(value || ""); } %}
+		{% var formattedDate = dateMatch[3] + "-" + dateMatch[2] + "-" + dateMatch[1]; %}
+		{% if (includeTime && dateMatch[4]) { formattedDate += " " + dateMatch[4] + ":" + dateMatch[5]; } %}
+		{% return formattedDate; %}
+	{% }; %}
+	{% var fromDate = formatPrintDate(filters.from_date); %}
+	{% var toDate = formatPrintDate(filters.to_date); %}
+	{% var reportDate = fromDate && toDate
+		? (fromDate === toDate ? fromDate : fromDate + " to " + toDate)
+		: (fromDate || toDate); %}
+	{% var plantNames = []; %}
+	{% for (var i = 0; i < data.length; i++) { %}
+		{% var plantName = String(data[i].plant_name || data[i].plant || ""); %}
+		{% if (plantName && plantNames.indexOf(plantName) === -1) { plantNames.push(plantName); } %}
+	{% } %}
+	{% var plantLabel = plantNames.join(", ") || String(filters.plant || ""); %}
 	{% var printGroups = []; %}
 	{% for (var i = 0; i < data.length; i++) { %}
 		{% var row = data[i]; %}
@@ -87,37 +115,35 @@
 	<table>
 		<colgroup>
 			<col style="width: 4%;">
-			<col style="width: 13%;">
+			<col style="width: 11%;">
+			<col style="width: 10%;">
 			<col style="width: 7%;">
 			<col style="width: 7%;">
 			<col style="width: 8%;">
-			<col style="width: 7%;">
-			<col style="width: 6%;">
-			<col style="width: 9%;">
+			<col style="width: 8%;">
 			<col style="width: 10%;">
+			<col style="width: 10%;">
+			<col style="width: 7%;">
 			<col style="width: 10%;">
 			<col style="width: 8%;">
-			<col style="width: 6%;">
-			<col style="width: 5%;">
 		</colgroup>
 		<thead>
 			<tr>
-				<th class="report-heading" colspan="10">
+				<th class="report-heading" colspan="9">
 					{%= frappe.utils.escape_html(__("COLUMBIA PETRO CHEM PVT. LTD.").toUpperCase()) %}
-					{% if (filters.plant) { %}
-						, {%= frappe.utils.escape_html(String(filters.plant)) %}
+					{% if (plantLabel) { %}
+						, {%= frappe.utils.escape_html(plantLabel) %}
 					{% } %}
 				</th>
 				<th class="report-date" colspan="3">
 					{%= frappe.utils.escape_html(__("DATE")) %} :
-					{%= frappe.utils.escape_html(today) %}
+					{%= frappe.utils.escape_html(reportDate) %}
 				</th>
 			</tr>
 			<tr>
 				<th>{%= __("Sr. No.") %}</th>
 				<th>{%= __("Party Name") %}</th>
 				<th>{%= __("Destination") %}</th>
-				<th>{%= __("Plant") %}</th>
 				<th>{%= __("Products") %}</th>
 				<th>{%= __("Qty") %}</th>
 				<th>{%= __("Tanker No") %}</th>
@@ -132,7 +158,7 @@
 		<tbody>
 			{% if (!data.length) { %}
 				<tr>
-					<td colspan="13" style="text-align: center;">{%= __("No records found") %}</td>
+					<td colspan="12" style="text-align: center;">{%= __("No records found") %}</td>
 				</tr>
 			{% } %}
 			{% for (var i = 0; i < printGroups.length; i++) { %}
@@ -150,20 +176,25 @@
 						{% if (j === 0) { %}
 							<td {%= rowspan %}>{%= i + 1 %}</td>
 						{% } %}
-						<td>{%= frappe.utils.escape_html(String(row.party_name || "")) %}</td>
+						<td class="party-name">{%= frappe.utils.escape_html(String(row.party_name || "")) %}</td>
 						{% if (j === 0) { %}
 							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.destination || "")) %}</td>
-							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.plant || "")) %}</td>
 							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.product || "")) %}</td>
 						{% } %}
 						<td>{%= frappe.utils.escape_html(String(row.qty || "")) %}</td>
 						{% if (j === 0) { %}
 							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.tanker_no || "")) %}</td>
 							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.transporter || "")) %}</td>
-							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.ho_clearance_date_time || "")) %}</td>
-							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.tanker_report_date_time || "")) %}</td>
+							<td {%= rowspan %}>{%= frappe.utils.escape_html(formatPrintDate(row.ho_clearance_date_time, true)) %}</td>
+							<td {%= rowspan %}>{%= frappe.utils.escape_html(formatPrintDate(row.tanker_report_date_time, true)) %}</td>
 							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(capacity || "")) %}</td>
-							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.current_status || "")) %}</td>
+							<td class="current-status" {%= rowspan %}>
+								{% if (row.current_status === "Dispatched") { %}
+									<strong>{%= frappe.utils.escape_html(String(row.current_status)) %}</strong>
+								{% } else { %}
+									{%= frappe.utils.escape_html(String(row.current_status || "")) %}
+								{% } %}
+							</td>
 							<td {%= rowspan %}>{%= frappe.utils.escape_html(String(row.booking_type || "")) %}</td>
 						{% } %}
 					</tr>
