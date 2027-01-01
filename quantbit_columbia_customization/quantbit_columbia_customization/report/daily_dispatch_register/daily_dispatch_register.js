@@ -49,7 +49,7 @@ frappe.query_reports["Daily Dispatch Register"] = {
 
 		if (column.fieldname === "current_status" && statusColors[value]) {
 			const label = default_formatter(value, row, column, data);
-			return `<span style="${statusColors[value]}">${label}</span>`;
+			return `<span style="${statusColors[value]} font-weight: bold;">${label}</span>`;
 		}
 
 		return default_formatter(value, row, column, data);
