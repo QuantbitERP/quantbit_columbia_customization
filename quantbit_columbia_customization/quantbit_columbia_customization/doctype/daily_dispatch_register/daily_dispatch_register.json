@@ -9,25 +9,34 @@
  "field_order": [
   "transporter_details_section",
   "transporter_details_column",
+  "posting_date",
+  "column_break_cwhi",
+  "column_break_vuvu",
+  "booking_and_vehicle_information_section",
+  "plant",
   "booking_type",
+  "column_break_fdzr",
   "vehicle_type",
   "vehicle",
+  "column_break_zltz",
   "packaging_specification",
-  "plant",
   "current_status",
-  "column_break_cwhi",
+  "transporter_and_driver_information_section",
   "supplier",
   "transporter_name",
-  "lr_no",
-  "lr_date",
-  "posting_date",
-  "ho_clearance_date_time",
-  "column_break_vuvu",
+  "column_break_hcrn",
   "driver",
   "driver_name",
   "data_address",
-  "departure_time",
+  "column_break_kizj",
+  "lr_no",
+  "lr_date",
+  "departure_and_clearance_information_section",
+  "ho_clearance_date_time",
+  "column_break_dizj",
   "tanker_report_date_time",
+  "column_break_somp",
+  "departure_time",
   "customer_details_section",
   "customer_details",
   "naming_series",
@@ -184,16 +193,56 @@
    "options": "Warehouse"
   },
   {
+   "default": "Today",
    "fieldname": "posting_date",
-   "fieldtype": "Datetime",
+   "fieldtype": "Date",
    "label": "Posting Date"
+  },
+  {
+   "fieldname": "booking_and_vehicle_information_section",
+   "fieldtype": "Section Break",
+   "label": "Booking and Vehicle Information"
+  },
+  {
+   "fieldname": "column_break_fdzr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_zltz",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "transporter_and_driver_information_section",
+   "fieldtype": "Section Break",
+   "label": "Transporter and Driver Information"
+  },
+  {
+   "fieldname": "column_break_hcrn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_kizj",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "departure_and_clearance_information_section",
+   "fieldtype": "Section Break",
+   "label": "Departure and Clearance Information"
+  },
+  {
+   "fieldname": "column_break_dizj",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_somp",
+   "fieldtype": "Column Break"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-31 14:38:18.556583",
+ "modified": "2027-01-01 09:52:07.306806",
  "modified_by": "Administrator",
  "module": "Quantbit Columbia Customization",
  "name": "Daily Dispatch Register",
